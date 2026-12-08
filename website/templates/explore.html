@@ -1,0 +1,281 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Wayanad | Offwego</title>
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/explore.css' %}?v=2">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+
+        <nav>
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'explore' %}" class="active">Explore</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
+        </nav>
+    </header>
+
+
+    <!-- EXPLORE HERO -->
+    <section class="explore-hero">
+        <div class="explore-hero-overlay"></div>
+
+        <div class="explore-hero-content">
+            <p class="eyebrow">DISCOVER THE BEAUTY OF WAYANAD</p>
+
+            <h1>Find your next<br>favourite place<span>.</span></h1>
+
+            <p>
+                From peaceful nature escapes to cosy cafés,
+                discover places that make every outing special.
+            </p>
+
+            <a href="#experiences" class="explore-button">
+                Start Exploring ↗
+            </a>
+        </div>
+
+        <div class="explore-hero-bottom">
+            <span>WAYANAD, KERALA</span>
+            <span>A PLACE FOR EVERY MOOD</span>
+        </div>
+    </section>
+
+
+    <!-- EXPERIENCE CATEGORIES -->
+    <section class="explore-categories" id="experiences">
+
+        <div class="explore-section-heading">
+            <p class="eyebrow">EXPLORE YOUR INTERESTS</p>
+            <h2>What are you in the mood for?</h2>
+            <p>
+                Find places based on the kind of experience
+                you want to have.
+            </p>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-nature"></div>
+                <div class="category-info">
+                    <span>01</span>
+                    <h3>Nature & Lakes</h3>
+                    <p>Slow down and enjoy the outdoors.</p>
+                </div>
+            </a>
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-waterfall"></div>
+                <div class="category-info">
+                    <span>02</span>
+                    <h3>Waterfalls</h3>
+                    <p>Find refreshing natural escapes.</p>
+                </div>
+            </a>
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-cafe"></div>
+                <div class="category-info">
+                    <span>03</span>
+                    <h3>Cafés</h3>
+                    <p>Good coffee and lovely conversations.</p>
+                </div>
+            </a>
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-history"></div>
+                <div class="category-info">
+                    <span>04</span>
+                    <h3>History & Culture</h3>
+                    <p>Explore stories from the past.</p>
+                </div>
+            </a>
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-adventure"></div>
+                <div class="category-info">
+                    <span>05</span>
+                    <h3>Adventure</h3>
+                    <p>Make room for a little excitement.</p>
+                </div>
+            </a>
+
+            <a href="#popular-places" class="category-card">
+                <div class="category-image category-shopping"></div>
+                <div class="category-info">
+                    <span>06</span>
+                    <h3>Shopping & More</h3>
+                    <p>Discover local finds and experiences.</p>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- POPULAR DESTINATIONS -->
+    <section class="popular-places" id="popular-places">
+
+        <div class="explore-section-heading">
+            <p class="eyebrow">PLACES WORTH DISCOVERING</p>
+            <h2>Popular around Wayanad.</h2>
+            <p>
+                A few beautiful places to add to your next outing.
+            </p>
+        </div>
+
+
+        <div class="destination-grid">
+
+            <!-- POOKODE LAKE -->
+            <article class="destination-card">
+                <div class="destination-image pookode-image"></div>
+
+                <div class="destination-content">
+                    <span class="destination-category">NATURE & LAKES</span>
+                    <h3>Pookode Lake</h3>
+
+                    <p class="destination-location">
+                        <span>⌖</span> Vythiri, Wayanad
+                    </p>
+
+                    <p class="destination-description">
+                        A beautiful freshwater lake surrounded
+                        by lush green forests.
+                    </p>
+
+                    <div class="destination-details">
+                        <div>
+                            <span>ENTRY FEE</span>
+                            <strong>Check locally</strong>
+                        </div>
+                        <div>
+                            <span>OPENING HOURS</span>
+                            <strong>Check locally</strong>
+                        </div>
+                    </div>
+
+                    <a href="https://www.google.com/maps/search/?api=1&query=Pookode+Lake+Wayanad"
+                       target="_blank" rel="noopener noreferrer"
+                       class="destination-link">
+                        View Location ↗
+                    </a>
+                </div>
+            </article>
+
+
+            <!-- SOOCHIPARA WATERFALLS -->
+            <article class="destination-card">
+                <div class="destination-image soochipara-image"></div>
+
+                <div class="destination-content">
+                    <span class="destination-category">WATERFALLS</span>
+                    <h3>Soochipara Waterfalls</h3>
+
+                    <p class="destination-location">
+                        <span>⌖</span> Meppadi, Wayanad
+                    </p>
+
+                    <p class="destination-description">
+                        A scenic waterfall surrounded by
+                        beautiful forest landscapes.
+                    </p>
+
+                    <div class="destination-details">
+                        <div>
+                            <span>ENTRY FEE</span>
+                            <strong>Check locally</strong>
+                        </div>
+                        <div>
+                            <span>OPENING HOURS</span>
+                            <strong>Check locally</strong>
+                        </div>
+                    </div>
+
+                    <a href="https://www.google.com/maps/search/?api=1&query=Soochipara+Waterfalls+Wayanad"
+                       target="_blank" rel="noopener noreferrer"
+                       class="destination-link">
+                        View Location ↗
+                    </a>
+                </div>
+            </article>
+
+
+            <!-- EDAKKAL CAVES -->
+            <article class="destination-card">
+                <div class="destination-image edakkal-image"></div>
+
+                <div class="destination-content">
+                    <span class="destination-category">HISTORY & CULTURE</span>
+                    <h3>Edakkal Caves</h3>
+
+                    <p class="destination-location">
+                        <span>⌖</span> Ambalavayal, Wayanad
+                    </p>
+
+                    <p class="destination-description">
+                        Discover ancient rock engravings
+                        and fascinating stories of the past.
+                    </p>
+
+                    <div class="destination-details">
+                        <div>
+                            <span>ENTRY FEE</span>
+                            <strong>Check locally</strong>
+                        </div>
+                        <div>
+                            <span>OPENING HOURS</span>
+                            <strong>Check locally</strong>
+                        </div>
+                    </div>
+
+                    <a href="https://www.google.com/maps/search/?api=1&query=Edakkal+Caves+Wayanad"
+                       target="_blank" rel="noopener noreferrer"
+                       class="destination-link">
+                        View Location ↗
+                    </a>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- INSPIRATION BANNER -->
+    <section class="explore-inspiration">
+        <p class="eyebrow">YOUR NEXT LITTLE ESCAPE</p>
+
+        <h2>Beautiful places.<br>Unforgettable moments.</h2>
+
+        <p>
+            Found a place you love? Let's turn that inspiration
+            into a day worth remembering.
+        </p>
+
+        <a href="{% url 'planner' %}" class="inspiration-button">
+            Plan Your Outing ↗
+        </a>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+        <p>Discover Wayanad. Make memories.</p>
+        <p class="footer-copy">© 2026 Offwego. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

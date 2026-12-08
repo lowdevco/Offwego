@@ -1,0 +1,817 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Your Outing | Offwego</title>
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/planner.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/loading.css' %}?v=2">
+</head>
+
+<body class="planner-page">
+
+    <!-- SAME NAVBAR STRUCTURE AS OTHER PAGES -->
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'explore' %}">Explore</a>
+            <a href="{% url 'about' %}">About</a>
+        </nav>
+
+        <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
+    </header>
+
+
+    <main class="planner-container">
+
+        <section class="planner-content">
+
+            <div class="planner-top">
+                <p class="planner-eyebrow">YOUR WAYANAD JOURNEY STARTS HERE</p>
+
+                <div class="progress-info">
+                    <span id="step-label">STEP 01 / 04</span>
+                    <span id="step-percent">0% COMPLETED</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+
+            <!-- STEP 1 -->
+            <div class="planner-step active" data-step="1">
+
+                <p class="step-number">01 — THE STARTING POINT</p>
+
+                <h1>Let's start with<br>where you are<span>.</span></h1>
+
+                <p class="step-description">
+                    Every good journey begins somewhere. Tell us where
+                    you're starting from and what you'd like to spend.
+                </p>
+
+                <div class="form-group">
+                    <label>Where are you starting from?</label>
+
+                    <div class="location-dropdown" id="location-dropdown">
+
+                        <button type="button" class="location-trigger"
+                                id="location-trigger" aria-expanded="false">
+                            <span id="location-display">Choose your starting location</span>
+                            <span class="dropdown-arrow">⌄</span>
+                        </button>
+
+                        <div class="location-options" id="location-options">
+
+                            <button type="button" data-location="Kalpetta">Kalpetta</button>
+                            <button type="button" data-location="Sulthan Bathery">Sulthan Bathery</button>
+                            <button type="button" data-location="Mananthavady">Mananthavady</button>
+                            <button type="button" data-location="Vythiri">Vythiri</button>
+                            <button type="button" data-location="Meppadi">Meppadi</button>
+                            <button type="button" data-location="Panamaram">Panamaram</button>
+                            <button type="button" data-location="Ambalavayal">Ambalavayal</button>
+                            <button type="button" data-location="Meenangadi">Meenangadi</button>
+                            <button type="button" data-location="Pulpally">Pulpally</button>
+                            <button type="button" data-location="Padinjarathara">Padinjarathara</button>
+                            <button type="button" data-location="Thirunelly">Thirunelly</button>
+                            <button type="button" data-location="Muttil">Muttil</button>
+                            <button type="button" data-location="Kaniyambetta">Kaniyambetta</button>
+                            <button type="button" data-location="Pozhuthana">Pozhuthana</button>
+
+                        </div>
+                    </div>
+
+                    <p class="field-error" id="location-error"></p>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="budget">What's your budget per person?</label>
+
+                    <div class="input-with-symbol">
+                        <span>₹</span>
+                        <input type="number" id="budget"
+                               placeholder="Enter your budget" min="1">
+                    </div>
+
+                    <p class="field-error" id="budget-error"></p>
+                </div>
+
+            </div>
+
+
+            <!-- STEP 2 -->
+            <div class="planner-step" data-step="2">
+
+                <p class="step-number">02 — YOUR COMPANY</p>
+
+                <h1>Who's joining<br>your journey<span>?</span></h1>
+
+                <p class="step-description">
+                    Whether it's a little solo escape or a day out
+                    with your favourite people, we've got you.
+                </p>
+
+                <div class="choice-grid">
+
+                    <button type="button" class="choice-card"
+                            data-group="Solo Explorer" data-value="1">
+                        <span class="choice-number">01</span>
+                        <strong>Solo Explorer</strong>
+                        <small>Just me · 1 person</small>
+                    </button>
+
+                    <button type="button" class="choice-card"
+                            data-group="Duo Adventure" data-value="2">
+                        <span class="choice-number">02</span>
+                        <strong>Duo Adventure</strong>
+                        <small>Two together · 2 people</small>
+                    </button>
+
+                    <button type="button" class="choice-card"
+                            data-group="Little Squad" data-value="3-4">
+                        <span class="choice-number">03</span>
+                        <strong>Little Squad</strong>
+                        <small>Close company · 3–4 people</small>
+                    </button>
+
+                    <button type="button" class="choice-card"
+                            data-group="Group Escape" data-value="5-8">
+                        <span class="choice-number">04</span>
+                        <strong>Group Escape</strong>
+                        <small>The whole gang · 5–8 people</small>
+                    </button>
+
+                </div>
+
+                <p class="field-error" id="group-error"></p>
+
+            </div>
+
+
+            <!-- STEP 3 -->
+            <div class="planner-step" data-step="3">
+
+                <p class="step-number">03 — YOUR KIND OF DAY</p>
+
+                <h1>What kind of day<br>are you dreaming of<span>?</span></h1>
+
+                <p class="step-description">
+                    Choose how much time you have and select the experiences
+                    you'd love to include in your outing.
+                </p>
+
+                <div class="form-group">
+                    <label for="duration">How much time do you have?</label>
+
+                    
+<div class="location-dropdown" id="duration-dropdown">
+
+    <button type="button" class="location-trigger"
+            id="duration-trigger" aria-expanded="false">
+        <span id="duration-display">Select your available time</span>
+        <span class="dropdown-arrow">⌄</span>
+    </button>
+
+    <div class="location-options" id="duration-options">
+        <button type="button" data-duration="Half day">Half day</button>
+        <button type="button" data-duration="Full day">Full day</button>
+        <button type="button" data-duration="Two days">Two days</button>
+    </div>
+
+</div>
+
+<select id="duration" style="display:none;" aria-hidden="true">
+    <option value="">Select your available time</option>
+    <option value="Half day">Half day</option>
+    <option value="Full day">Full day</option>
+    <option value="Two days">Two days</option>
+</select>
+
+
+                    <p class="field-error" id="duration-error"></p>
+                </div>
+
+
+                <div class="form-group mood-section">
+                    <label>What would you love to experience?</label>
+                    <p class="selection-hint">Choose one or more preferences</p>
+
+                    <div class="mood-grid">
+
+                        <button type="button" class="mood-card"
+                                data-mood="Nature & Peace">
+                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=700"
+                                 alt="Peaceful green forest">
+                            <span class="mood-card-title">Nature & Peace</span>
+                        </button>
+
+                        <button type="button" class="mood-card"
+                                data-mood="Adventure">
+                            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=700"
+                                 alt="Mountain adventure">
+                            <span class="mood-card-title">Adventure</span>
+                        </button>
+
+                        <button type="button" class="mood-card"
+                                data-mood="Sightseeing">
+                            <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700"
+                                 alt="Scenic landscape">
+                            <span class="mood-card-title">Sightseeing</span>
+                        </button>
+
+                        <button type="button" class="mood-card"
+                                data-mood="Relaxation">
+                            <img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=700"
+                                 alt="Peaceful relaxation">
+                            <span class="mood-card-title">Relaxation</span>
+                        </button>
+
+                        <button type="button" class="mood-card"
+                                data-mood="Cafes & Food">
+                            <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700"
+                                 alt="Cafe and coffee">
+                            <span class="mood-card-title">Cafes & Food</span>
+                        </button>
+
+                    </div>
+
+                    <p class="field-error" id="mood-error"></p>
+                </div>
+
+            </div>
+
+
+            <!-- STEP 4 -->
+            <div class="planner-step" data-step="4">
+
+                <p class="step-number">04 — THE WAY YOU TRAVEL</p>
+
+                <h1>How would you<br>like to travel<span>?</span></h1>
+
+                <p class="step-description">
+                    Choose how you'd prefer to explore Wayanad.
+                    We'll keep your travel preference in mind.
+                </p>
+
+                <div class="transport-grid">
+
+                    <button type="button" class="transport-card"
+                            data-transport="Car">
+                        <strong>Car</strong>
+                        <small>Comfortable & flexible</small>
+                    </button>
+
+                    <button type="button" class="transport-card"
+                            data-transport="Bike">
+                        <strong>Bike</strong>
+                        <small>For the open roads</small>
+                    </button>
+
+                    <button type="button" class="transport-card"
+                            data-transport="Public Transport">
+                        <strong>Public Transport</strong>
+                        <small>Local travel</small>
+                    </button>
+
+                    <button type="button" class="transport-card"
+                            data-transport="Not Decided">
+                        <strong>Not Decided</strong>
+                        <small>Help me figure it out</small>
+                    </button>
+
+                </div>
+
+                <p class="field-error" id="transport-error"></p>
+
+            </div>
+
+
+            <!-- NAVIGATION -->
+            <div class="planner-navigation">
+
+                <button type="button" id="back-button"
+                        class="back-button" disabled>
+                    ← Back
+                </button>
+
+                <button type="button" id="next-button"
+                        class="next-button">
+                    Continue →
+                </button>
+
+            </div>
+
+
+            <!-- COMPLETION -->
+            <div class="planner-complete" id="planner-complete">
+
+                <div class="complete-icon">✦</div>
+
+                <p class="step-number">YOUR JOURNEY, YOUR WAY</p>
+
+                <h1>Your preferences<br>are all set<span>.</span></h1>
+
+                <p class="step-description">
+                    Your outing preferences are ready.
+                    Let's use them to plan your Wayanad experience.
+                </p>
+
+                <div class="summary-card" id="summary-card"></div>
+
+                <button type="button" class="next-button generate-button"
+                        id="generate-button">
+                    Generate My Itinerary →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- IMAGE PANEL -->
+        <aside class="planner-image-panel">
+
+            <img
+                id="planner-image"
+                src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
+                alt="Beautiful green mountain landscape"
+            >
+
+            <div class="image-overlay"></div>
+
+            <div class="image-content">
+                <p id="image-eyebrow">A LITTLE ESCAPE GOES A LONG WAY</p>
+
+                <h2 id="image-heading">
+                    Find your<br>kind of escape.
+                </h2>
+
+                <p id="image-description">
+                    Somewhere between the mountains and the mist,
+                    there's a place waiting for you.
+                </p>
+            </div>
+
+            <div class="image-bottom">
+                <span>WAYANAD, KERALA</span>
+                <span>OFFWEGO — EXPLORE YOUR WAY</span>
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <script>
+
+        let currentStep = 1;
+
+        const userChoices = {
+            location: "",
+            budget: "",
+            group: "",
+            groupSize: "",
+            duration: "",
+            moods: [],
+            transport: ""
+        };
+
+
+        const stepImages = {
+            1: {
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
+                eyebrow: "A LITTLE ESCAPE GOES A LONG WAY",
+                heading: "Find your<br>kind of escape.",
+                description: "Somewhere between the mountains and the mist, there's a place waiting for you."
+            },
+            2: {
+                image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200",
+                eyebrow: "GOOD TIMES ARE BETTER TOGETHER",
+                heading: "Make memories<br>along the way.",
+                description: "The best journeys are often the ones shared with your favourite people."
+            },
+            3: {
+                image: "https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200",
+                eyebrow: "EVERY MOOD HAS A DESTINATION",
+                heading: "Choose your<br>kind of day.",
+                description: "From quiet nature escapes to exciting adventures, let your mood lead the way."
+            },
+            4: {
+                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200",
+                eyebrow: "THE JOURNEY MATTERS TOO",
+                heading: "Take the scenic<br>route.",
+                description: "Get ready to discover the beauty of Wayanad, one road at a time."
+            }
+        };
+
+
+        const steps = document.querySelectorAll(".planner-step");
+        const nextButton = document.getElementById("next-button");
+        const backButton = document.getElementById("back-button");
+
+
+        // LOCATION DROPDOWN
+
+        const locationTrigger = document.getElementById("location-trigger");
+        const locationOptions = document.getElementById("location-options");
+        const locationDisplay = document.getElementById("location-display");
+
+        locationTrigger.addEventListener("click", function () {
+            const isOpen = locationOptions.classList.toggle("show");
+            locationTrigger.classList.toggle("open", isOpen);
+            locationTrigger.setAttribute("aria-expanded", isOpen);
+        });
+
+        document.querySelectorAll("[data-location]").forEach(option => {
+            option.addEventListener("click", function () {
+
+                userChoices.location = this.dataset.location;
+                locationDisplay.textContent = userChoices.location;
+
+                document.querySelectorAll("[data-location]").forEach(item => {
+                    item.classList.remove("chosen");
+                });
+
+                this.classList.add("chosen");
+                locationOptions.classList.remove("show");
+                locationTrigger.classList.remove("open");
+                locationTrigger.setAttribute("aria-expanded", "false");
+
+                clearError("location-error");
+            });
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!document.getElementById("location-dropdown").contains(event.target)) {
+                locationOptions.classList.remove("show");
+                locationTrigger.classList.remove("open");
+                locationTrigger.setAttribute("aria-expanded", "false");
+            }
+        });
+
+
+        // PROGRESS AND STEP DISPLAY
+
+        function updatePlanner() {
+
+            steps.forEach(step => step.classList.remove("active"));
+
+            document.querySelector(`[data-step="${currentStep}"]`)
+                .classList.add("active");
+
+            document.getElementById("step-label").textContent =
+                `STEP 0${currentStep} / 04`;
+
+            const progress = (currentStep - 1) * 25;
+
+            document.getElementById("step-percent").textContent =
+                `${progress}% COMPLETED`;
+
+            document.getElementById("progress-fill").style.width =
+                `${progress}%`;
+
+            backButton.disabled = currentStep === 1;
+
+            nextButton.textContent =
+                currentStep === 4 ? "Review My Choices →" : "Continue →";
+
+            const photo = stepImages[currentStep];
+
+            document.getElementById("planner-image").src = photo.image;
+            document.getElementById("image-eyebrow").textContent = photo.eyebrow;
+            document.getElementById("image-heading").innerHTML = photo.heading;
+            document.getElementById("image-description").textContent =
+                photo.description;
+        }
+
+
+        // ERROR MESSAGE HELPERS
+
+        function showError(id, message) {
+            const element = document.getElementById(id);
+            element.textContent = message;
+            element.classList.add("visible");
+        }
+
+        function clearError(id) {
+            const element = document.getElementById(id);
+            element.textContent = "";
+            element.classList.remove("visible");
+        }
+
+
+        // STEP VALIDATION
+
+        function validateStep() {
+
+            let valid = true;
+
+            if (currentStep === 1) {
+
+                userChoices.budget = document.getElementById("budget").value.trim();
+
+                if (!userChoices.location) {
+                    showError("location-error", "Please select your starting location.");
+                    valid = false;
+                } else {
+                    clearError("location-error");
+                }
+
+                if (!userChoices.budget || Number(userChoices.budget) <= 0) {
+                    showError("budget-error", "Please enter a valid budget per person.");
+                    valid = false;
+                } else {
+                    clearError("budget-error");
+                }
+            }
+
+
+            if (currentStep === 2) {
+
+                if (!userChoices.group) {
+                    showError("group-error", "Please choose who is joining your journey.");
+                    valid = false;
+                } else {
+                    clearError("group-error");
+                }
+            }
+
+
+            if (currentStep === 3) {
+
+                userChoices.duration = document.getElementById("duration").value;
+
+                if (!userChoices.duration) {
+                    showError("duration-error", "Please select your available time.");
+                    valid = false;
+                } else {
+                    clearError("duration-error");
+                }
+
+                if (userChoices.moods.length === 0) {
+                    showError("mood-error", "Please choose at least one outing preference.");
+                    valid = false;
+                } else {
+                    clearError("mood-error");
+                }
+            }
+
+
+            if (currentStep === 4) {
+
+                if (!userChoices.transport) {
+                    showError("transport-error", "Please select your preferred transport.");
+                    valid = false;
+                } else {
+                    clearError("transport-error");
+                }
+            }
+
+            return valid;
+        }
+
+
+        // CONTINUE BUTTON
+
+        nextButton.addEventListener("click", function () {
+
+            if (!validateStep()) return;
+
+            if (currentStep < 4) {
+                currentStep++;
+                updatePlanner();
+            } else {
+                showSummary();
+            }
+
+        });
+
+
+        // BACK BUTTON
+
+        backButton.addEventListener("click", function () {
+
+            if (currentStep > 1) {
+                currentStep--;
+                updatePlanner();
+            }
+
+        });
+
+
+        // GROUP SELECTION
+
+        document.querySelectorAll(".choice-card").forEach(card => {
+
+            card.addEventListener("click", function () {
+
+                document.querySelectorAll(".choice-card").forEach(item => {
+                    item.classList.remove("selected");
+                });
+
+                this.classList.add("selected");
+
+                userChoices.group = this.dataset.group;
+                userChoices.groupSize = this.dataset.value;
+
+                clearError("group-error");
+            });
+
+        });
+
+
+        // MULTIPLE MOOD SELECTION
+
+        document.querySelectorAll(".mood-card").forEach(card => {
+
+            card.addEventListener("click", function () {
+
+                const mood = this.dataset.mood;
+
+                if (userChoices.moods.includes(mood)) {
+                    userChoices.moods = userChoices.moods.filter(item => item !== mood);
+                    this.classList.remove("selected");
+                } else {
+                    userChoices.moods.push(mood);
+                    this.classList.add("selected");
+                }
+
+                if (userChoices.moods.length > 0) {
+                    clearError("mood-error");
+                }
+
+            });
+
+        });
+
+
+       
+ // CUSTOM DURATION DROPDOWN
+
+const durationTrigger = document.getElementById("duration-trigger");
+const durationOptions = document.getElementById("duration-options");
+const durationDisplay = document.getElementById("duration-display");
+const durationSelect = document.getElementById("duration");
+
+durationTrigger.addEventListener("click", function () {
+    const isOpen = durationOptions.classList.toggle("show");
+
+    durationTrigger.classList.toggle("open", isOpen);
+    durationTrigger.setAttribute("aria-expanded", isOpen);
+});
+
+document.querySelectorAll("[data-duration]").forEach(option => {
+    option.addEventListener("click", function () {
+
+        const selectedTime = this.dataset.duration;
+
+        durationSelect.value = selectedTime;
+        durationSelect.dispatchEvent(new Event("change"));
+
+        durationDisplay.textContent = selectedTime;
+
+        document.querySelectorAll("[data-duration]").forEach(item => {
+            item.classList.remove("chosen");
+        });
+
+        this.classList.add("chosen");
+
+        durationOptions.classList.remove("show");
+        durationTrigger.classList.remove("open");
+        durationTrigger.setAttribute("aria-expanded", "false");
+    });
+});
+
+document.addEventListener("click", function (event) {
+    if (!document.getElementById("duration-dropdown").contains(event.target)) {
+        durationOptions.classList.remove("show");
+        durationTrigger.classList.remove("open");
+        durationTrigger.setAttribute("aria-expanded", "false");
+    }
+});
+
+
+
+        // TRANSPORT SELECTION
+
+        document.querySelectorAll(".transport-card").forEach(card => {
+
+            card.addEventListener("click", function () {
+
+                document.querySelectorAll(".transport-card").forEach(item => {
+                    item.classList.remove("selected");
+                });
+
+                this.classList.add("selected");
+
+                userChoices.transport = this.dataset.transport;
+
+                clearError("transport-error");
+            });
+
+        });
+
+
+        // SUMMARY
+
+        function showSummary() {
+
+            document.querySelector(".planner-content").classList.add("completed");
+
+            document.querySelector(".planner-top").style.display = "none";
+
+            document.querySelectorAll(".planner-step").forEach(step => {
+                step.style.display = "none";
+            });
+
+            document.querySelector(".planner-navigation").style.display = "none";
+
+            document.getElementById("planner-complete").style.display = "block";
+
+            document.getElementById("step-percent").textContent = "100% COMPLETED";
+            document.getElementById("progress-fill").style.width = "100%";
+
+            const summary = document.getElementById("summary-card");
+            summary.innerHTML = "";
+
+            const details = [
+                ["Starting point", userChoices.location],
+                ["Budget per person", "₹" + userChoices.budget],
+                ["Your group", userChoices.group + " (" + userChoices.groupSize + " people)"],
+                ["Available time", userChoices.duration],
+                ["Preferences", userChoices.moods.join(", ")],
+                ["Transport", userChoices.transport]
+            ];
+
+            details.forEach(([label, value]) => {
+                const row = document.createElement("div");
+                const title = document.createElement("span");
+                const detail = document.createElement("strong");
+
+                title.textContent = label;
+                detail.textContent = value;
+
+                row.appendChild(title);
+                row.appendChild(detail);
+                summary.appendChild(row);
+            });
+        }
+
+
+       
+// GENERATE BUTTON
+
+document.getElementById("generate-button").addEventListener("click", function () {
+
+    const loadingScreen = document.getElementById("loading-screen");
+
+    if (loadingScreen) {
+        loadingScreen.style.display = "flex";
+    }
+
+});
+
+updatePlanner();
+
+
+    </script>
+
+
+<!-- ITINERARY LOADING SCREEN -->
+<div class="loading-screen" id="loading-screen" style="display: none;">
+
+    <div class="loading-content">
+
+        <p class="loading-small">YOUR NEXT ADVENTURE BEGINS HERE</p>
+
+        <h1>Your adventure is taking shape...</h1>
+
+        <p class="loading-description">
+            We're finding the perfect places for your
+            Wayanad escape.
+        </p>
+
+        <div class="loading-spinner"></div>
+
+        <p class="loading-status">
+            Preparing your personalised itinerary
+        </p>
+
+    </div>
+
+</div>
+
+
+</body>
+</html>
+

@@ -1,0 +1,114 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Offwego</title>
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+
+    <nav>
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'explore' %}">Explore</a>
+        <a href="{% url 'about' %}" class="active">About</a>
+        <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
+    </nav>
+</header>
+
+<section class="about-hero">
+    <div class="about-hero-content">
+        <p class="eyebrow">A LITTLE ABOUT US</p>
+        <h1>Every outing<br>has a story.</h1>
+        <p>
+            We believe planning a day out should feel just as exciting
+            as the journey itself.
+        </p>
+    </div>
+</section>
+
+<section class="about-intro">
+    <div class="about-intro-label">OUR STORY</div>
+
+    <div class="about-intro-content">
+        <h2>Making every getaway easier, one plan at a time.</h2>
+        <p>
+            Offwego is an outing planning platform created to make
+            discovering and exploring Wayanad simpler. Whether you are
+            looking for a peaceful escape, a fun day with friends, or
+            a little adventure, Offwego helps bring your ideas together.
+        </p>
+        <p>
+            Instead of spending hours searching for places and planning
+            every detail, you can create an outing plan based on your
+            preferences, budget, available time and travel choices.
+        </p>
+    </div>
+</section>
+
+<section class="about-purpose">
+    <div class="about-purpose-image"></div>
+
+    <div class="about-purpose-content">
+        <p class="eyebrow">WHY OFFWEGO?</p>
+        <h2>Less planning.<br>More living.</h2>
+        <p>
+            Sometimes, all we need is a break from our routine.
+            But deciding where to go, how much to spend and how
+            to get there can make planning feel complicated.
+        </p>
+        <p>
+            Offwego brings these details together to help you
+            spend less time planning and more time enjoying
+            the moments that matter.
+        </p>
+    </div>
+</section>
+
+<section class="about-features">
+    <div class="section-heading">
+        <p class="eyebrow">WHAT WE OFFER</p>
+        <h2>Your outing, made simpler.</h2>
+    </div>
+
+    <div class="about-feature-grid">
+        <div class="about-feature-card">
+            <span>01</span>
+            <h3>Discover Places</h3>
+            <p>Explore interesting destinations and experiences across Wayanad.</p>
+        </div>
+
+        <div class="about-feature-card">
+            <span>02</span>
+            <h3>Plan Your Way</h3>
+            <p>Choose your budget, starting point, group size, mood and preferences.</p>
+        </div>
+
+        <div class="about-feature-card">
+            <span>03</span>
+            <h3>Get Your Itinerary</h3>
+            <p>Receive an outing plan organised around the choices you make.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about-ending">
+    <p class="eyebrow">YOUR NEXT DAY OUT STARTS HERE</p>
+    <h2>Ready to make a little escape?</h2>
+    <a href="{% url 'planner' %}" class="hero-primary">Plan your outing ↗</a>
+</section>
+
+<footer class="footer">
+    <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+    <p>Discover Wayanad. Make memories.</p>
+    <p class="footer-copy">© 2026 Offwego. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,449 @@
+/* HERO SECTION */
+
+.hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 130px 10% 100px;
+
+    background-image: url('https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=2200&q=90');
+    background-size: cover;
+    background-position: center;
+    color: white;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(12, 29, 19, 0.78) 0%,
+        rgba(12, 29, 19, 0.48) 48%,
+        rgba(12, 29, 19, 0.12) 100%
+    );
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+}
+
+.hero-label {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 600;
+    color: #d3dfb5;
+    margin-bottom: 28px;
+}
+
+.hero-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 6.5vw, 88px);
+    line-height: 1.12;
+    font-weight: 500;
+    letter-spacing: -2px;
+    margin-bottom: 25px;
+}
+
+.hero-content h1 span {
+    color: #c5d3a0;
+}
+
+.hero-content p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.85);
+    max-width: 490px;
+    margin-bottom: 35px;
+}
+
+/* EXPLORE BUTTON */
+
+.explore-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 35px;
+    background: #e9e8d8;
+    color: #263d30;
+    padding: 17px 24px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.explore-button span {
+    font-size: 19px;
+}
+
+.explore-button:hover {
+    background: white;
+    transform: translateY(-3px);
+}
+
+/* HERO NOTE */
+
+.hero-note {
+    margin-top: 65px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: rgba(255,255,255,0.75);
+}
+
+.hero-note span {
+    width: 25px;
+    height: 1px;
+    background: #c5d3a0;
+}
+
+/* BOTTOM DETAILS */
+
+.hero-bottom {
+    position: absolute;
+    z-index: 2;
+    bottom: 30px;
+    left: 10%;
+    right: 10%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.75);
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .hero {
+        padding: 180px 7% 100px;
+        background-position: center;
+    }
+
+    .hero-content h1 {
+        font-size: 52px;
+    }
+
+    .hero-content p {
+        font-size: 14px;
+    }
+
+    .hero-bottom {
+        left: 7%;
+        right: 7%;
+        font-size: 8px;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .hero-content h1 {
+        font-size: 43px;
+    }
+}
+
+/* =================================
+   HOMEPAGE - INTRODUCTION
+================================= */
+
+.home-intro {
+    text-align: center;
+    padding: 110px 20px 90px;
+    background: #f8f6f0;
+}
+
+.home-intro h2,
+.experience-heading h2,
+.home-about-content h2,
+.faq-heading h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 4vw, 50px);
+    font-weight: 400;
+    color: #344735;
+    line-height: 1.2;
+}
+
+.home-intro h2 {
+    margin: 20px 0;
+}
+
+.eyebrow {
+    color: #858d68;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+.intro-description {
+    max-width: 590px;
+    margin: 0 auto;
+    color: #73796e;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+
+/* =================================
+   EXPERIENCE CARDS
+================================= */
+
+.home-experiences {
+    padding: 90px 9%;
+    background: #f1eee5;
+}
+
+.experience-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 25px;
+    margin-bottom: 45px;
+}
+
+.experience-heading h2 {
+    margin-top: 15px;
+}
+
+.text-link {
+    color: #566044;
+    font-size: 13px;
+    text-decoration: none;
+    border-bottom: 1px solid #929b70;
+    padding-bottom: 7px;
+    white-space: nowrap;
+}
+
+.experience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+
+.experience-card {
+    background: #f8f6f0;
+    overflow: hidden;
+}
+
+.experience-image {
+    height: 310px;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
+}
+
+.experience-card:hover .experience-image {
+    transform: scale(1.04);
+}
+
+.nature-image {
+    background-image: url("https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1100&q=85");
+}
+
+.cafe-image {
+    background-image: url("https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1100&q=85");
+}
+
+.experience-card-content {
+    padding: 32px;
+}
+
+.experience-card-content span {
+    color: #858d68;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.experience-card-content h3 {
+    color: #344735;
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 17px 0;
+}
+
+.experience-card-content p {
+    color: #73796e;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+.experience-card-content a {
+    color: #566044;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+
+/* =================================
+   WHAT WE DO
+================================= */
+
+.home-about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 530px;
+    background: #e9e0cf;
+}
+
+.home-about-image {
+    background-image: url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85");
+    background-size: cover;
+    background-position: center;
+    min-height: 400px;
+}
+
+.home-about-content {
+    padding: 85px 12%;
+    align-self: center;
+}
+
+.home-about-content h2 {
+    margin: 20px 0;
+}
+
+.home-about-content > p:not(.eyebrow) {
+    color: #687066;
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 28px;
+}
+
+.read-more-button {
+    display: inline-block;
+    padding: 14px 25px;
+    background: #737b55;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+
+.read-more-button:hover {
+    background: #566044;
+    transform: translateY(-3px);
+}
+
+
+/* =================================
+   FAQ SECTION
+================================= */
+
+.home-faq {
+    padding: 100px 10%;
+    background: #f8f6f0;
+}
+
+.faq-heading {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.faq-heading h2 {
+    margin: 17px 0;
+}
+
+.faq-heading > p:last-child {
+    color: #73796e;
+    font-size: 14px;
+}
+
+.faq-list {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    border-bottom: 1px solid #deded3;
+    padding: 23px 5px;
+}
+
+.faq-item summary {
+    color: #344735;
+    font-family: Georgia, serif;
+    font-size: 19px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary::after {
+    content: "+";
+    color: #737b55;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+}
+
+.faq-item[open] summary::after {
+    content: "−";
+}
+
+.faq-item p {
+    color: #73796e;
+    font-size: 14px;
+    line-height: 1.8;
+    padding-top: 17px;
+    max-width: 700px;
+}
+
+
+/* =================================
+   HOMEPAGE RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+    .home-intro {
+        padding: 75px 7%;
+    }
+
+    .home-experiences {
+        padding: 70px 7%;
+    }
+
+    .experience-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .experience-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .experience-image {
+        height: 250px;
+    }
+
+    .home-about {
+        grid-template-columns: 1fr;
+    }
+
+    .home-about-content {
+        padding: 65px 7%;
+    }
+
+    .home-faq {
+        padding: 75px 7%;
+    }
+
+    .faq-item summary {
+        font-size: 17px;
+    }
+}

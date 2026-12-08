@@ -1,0 +1,218 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offwego | Discover Wayanad</title>
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+
+        <nav>
+            <a href="{% url 'index' %}" class="active">Home</a>
+            <a href="{% url 'explore' %}">Explore</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
+        </nav>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <span class="hero-label">✧ YOUR WAYANAD ADVENTURE AWAITS</span>
+
+            <h1>Make Every Day<br>An Adventure<span>.</span></h1>
+
+            <p>
+                Discover beautiful places, explore hidden gems
+                and create unforgettable memories in Wayanad.
+            </p>
+
+            <a href="{% url 'explore' %}" class="explore-button">
+                Explore Wayanad <span>↗</span>
+            </a>
+
+            <div class="hero-note">
+                <span></span> YOUR JOURNEY, YOUR WAY
+            </div>
+        </div>
+
+        <div class="hero-bottom">
+            <span>WAYANAD, KERALA</span>
+            <span>EXPLORE MORE. EXPERIENCE MORE.</span>
+        </div>
+    </section>
+
+
+    <!-- INTRODUCTION -->
+    <section class="home-intro">
+        <p class="eyebrow">A NEW WAY TO GET OUT</p>
+
+        <h2>Good days begin<br>with a little getaway.</h2>
+
+        <p class="intro-description">
+            From peaceful nature escapes to cosy café visits,
+            Wayanad has something for every kind of day.
+            Offwego helps you discover places and plan your
+            next outing with ease.
+        </p>
+    </section>
+
+
+    <!-- EXPERIENCE CARDS -->
+    <section class="home-experiences">
+
+        <div class="experience-heading">
+            <div>
+                <p class="eyebrow">FIND YOUR KIND OF ESCAPE</p>
+                <h2>Something for every mood.</h2>
+            </div>
+
+            <a href="{% url 'explore' %}" class="text-link">
+                Explore all places ↗
+            </a>
+        </div>
+
+        <div class="experience-grid">
+
+            <!-- NATURE CARD -->
+            <div class="experience-card">
+                <div class="experience-image nature-image"></div>
+
+                <div class="experience-card-content">
+                    <span>01 / NATURE & ESCAPES</span>
+                    <h3>Find your peace<br>in the outdoors.</h3>
+                    <p>
+                        Take a break from the everyday.
+                        Discover waterfalls, lakes and beautiful
+                        green spaces across Wayanad.
+                    </p>
+                    <a href="{% url 'explore' %}">Discover nature ↗</a>
+                </div>
+            </div>
+
+            <!-- CAFE CARD -->
+            <div class="experience-card">
+                <div class="experience-image cafe-image"></div>
+
+                <div class="experience-card-content">
+                    <span>02 / CAFÉS & HANGOUTS</span>
+                    <h3>Little moments,<br>good coffee.</h3>
+                    <p>
+                        Find cosy cafés and lovely hangout spots
+                        for slow mornings, conversations and
+                        memorable moments with your people.
+                    </p>
+                    <a href="{% url 'explore' %}">Find your spot ↗</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- WHAT WE DO -->
+    <section class="home-about">
+
+        <div class="home-about-image"></div>
+
+        <div class="home-about-content">
+            <p class="eyebrow">SO, WHAT IS OFFWEGO?</p>
+
+            <h2>Your plans.<br>Our little help.</h2>
+
+            <p>
+                Offwego is a Wayanad-based outing planner that
+                makes your day-out planning easier. Choose your
+                starting point, budget, group size, mood and
+                travel preferences to get an outing plan that
+                suits your day.
+            </p>
+
+            <a href="{% url 'about' %}" class="read-more-button">
+                Read more about us ↗
+            </a>
+        </div>
+
+    </section>
+
+
+    <!-- FAQ SECTION -->
+    <section class="home-faq">
+
+        <div class="faq-heading">
+            <p class="eyebrow">GOT QUESTIONS?</p>
+            <h2>A few things to know.</h2>
+            <p>Here's what you might want to know before heading out.</p>
+        </div>
+
+        <div class="faq-list">
+
+            <details class="faq-item">
+                <summary>What is Offwego?</summary>
+                <p>
+                    Offwego is an outing planning website that helps
+                    you discover places and create outing plans
+                    across Wayanad.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Can I plan an outing based on my budget?</summary>
+                <p>
+                    Yes! You can enter your budget per person and
+                    choose your preferences to get a plan suited
+                    to your spending limit.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Can I choose places based on my mood?</summary>
+                <p>
+                    Yes. You can select the kind of experience
+                    you're looking for, whether it's a peaceful
+                    escape, an adventure or a relaxed day out.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Does Offwego cover places outside Wayanad?</summary>
+                <p>
+                    Currently, Offwego focuses on destinations
+                    and outing experiences within Wayanad.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>How do I get my outing plan?</summary>
+                <p>
+                    Visit the Planner page, enter your preferences
+                    and follow the steps to generate your outing plan.
+                </p>
+            </details>
+
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+        <p>Discover Wayanad. Make memories.</p>
+        <p class="footer-copy">© 2026 Offwego. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

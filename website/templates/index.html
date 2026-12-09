@@ -15,16 +15,19 @@
 <body>
 
     <!-- NAVIGATION -->
-    <header class="navbar">
-        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+    
+<header class="navbar">
+    <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
 
-        <nav>
-            <a href="{% url 'index' %}" class="active">Home</a>
-            <a href="{% url 'explore' %}">Explore</a>
-            <a href="{% url 'about' %}">About</a>
-            <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
-        </nav>
-    </header>
+    <nav class="nav-links">
+        <a href="{% url 'index' %}" class="active">Home</a>
+        <a href="{% url 'explore' %}">Explore</a>
+        <a href="{% url 'about' %}">About</a>
+    </nav>
+
+    <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
+</header>
+
 
     <!-- HERO SECTION -->
     <section class="hero">

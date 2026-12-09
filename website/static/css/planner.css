@@ -4,29 +4,13 @@
 ========================================= */
 
 .planner-page {
-    background: linear-gradient(
-        to bottom,
-        #263d30 0,
-        #263d30 82px,
-        #f8faf7 82px,
-        #f8faf7 100%
-    );
+    background: #F3EFE5;
     color: #263d30;
     min-height: 100vh;
 }
 
 
-/* =========================================
-   NAVBAR BACKGROUND
-   Navbar structure and styling come from common.css
-========================================= */
 
-.planner-page .navbar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-}
 
 
 /* =========================================
@@ -817,4 +801,3 @@
         letter-spacing: 1px;
     }
 }
-

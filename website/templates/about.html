@@ -11,16 +11,19 @@
 </head>
 <body>
 
+
 <header class="navbar">
     <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
 
-    <nav>
+    <nav class="nav-links">
         <a href="{% url 'index' %}">Home</a>
         <a href="{% url 'explore' %}">Explore</a>
         <a href="{% url 'about' %}" class="active">About</a>
-        <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
     </nav>
+
+    <a href="{% url 'planner' %}" class="nav-button">Get Started ↗</a>
 </header>
+
 
 <section class="about-hero">
     <div class="about-hero-content">

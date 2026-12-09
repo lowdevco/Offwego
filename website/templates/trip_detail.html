@@ -535,33 +535,19 @@
             <div class="stops-list">${stopsHtml}</div>
         `;
 
-        // Map Setup (Detailed Kerala OSM + Satellite + Terrain, zero API key)
+        // Map Setup (Satellite Hybrid default, zero API key)
         const map = L.map("detail-map").setView(DEST_COORDS, 10);
-        const osmDetailed = L.tileLayer(
-            "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
-            { attribution: "&copy; OpenStreetMap France &amp; OSM contributors", maxZoom: 20 }
-        ).addTo(map);
-        const satLayer = L.tileLayer(
+        L.tileLayer(
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
             { attribution: "Tiles &copy; Esri", maxZoom: 19 }
-        );
-        const labelsLayer = L.tileLayer(
-            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-            { maxZoom: 19, pane: "overlayPane" }
-        );
-        const roadsLayer = L.tileLayer(
+        ).addTo(map);
+        L.tileLayer(
             "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
             { maxZoom: 19, pane: "overlayPane" }
-        );
-        const satHybrid = L.layerGroup([satLayer, roadsLayer, labelsLayer]);
-        const topoLayer = L.tileLayer(
-            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-            { attribution: "&copy; OpenTopoMap &amp; OSM contributors", maxZoom: 17 }
-        );
-        L.control.layers(
-            { "Detailed Kerala (OSM)": osmDetailed, "Satellite View": satHybrid, "Terrain & Trails": topoLayer },
-            null,
-            { position: "topright" }
+        ).addTo(map);
+        L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, pane: "overlayPane" }
         ).addTo(map);
 
         const routeLayer = L.layerGroup().addTo(map);

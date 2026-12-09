@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -6,16 +5,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plan Your Outing | Offwego</title>
+    <title>Plan Your Kerala Trip | Offwego</title>
 
     <link rel="stylesheet" href="{% static 'css/common.css' %}">
     <link rel="stylesheet" href="{% static 'css/planner.css' %}?v=3">
     <link rel="stylesheet" href="{% static 'css/loading.css' %}?v=2">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        #kerala-map {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .planner-image-panel .image-overlay {
+            pointer-events: none;
+            z-index: 2;
+            background: linear-gradient(to top, rgba(10, 20, 15, 0.8) 0%, rgba(10, 20, 15, 0.12) 45%, transparent 100%);
+        }
+        .planner-image-panel .image-content,
+        .planner-image-panel .image-bottom {
+            pointer-events: none;
+            z-index: 3;
+        }
+        .map-reset-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 400;
+            background: #ffffff;
+            color: #163020;
+            border: 1px solid rgba(22, 48, 32, 0.15);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            display: none;
+        }
+        .map-reset-btn:hover {
+            background: #f3f7f4;
+        }
+        .date-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .date-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d9dfd9;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fff;
+            color: #1a241d;
+        }
+        .duration-pill {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #edf4ef;
+            color: #1d462e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .budget-toggle-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .district-preview {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f2f7f3;
+            border: 1px solid #d5e4d9;
+            display: none;
+        }
+        .district-preview-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1b4332;
+            margin: 0 0 8px;
+        }
+        .preview-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .preview-chip {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #d6e2d9;
+            color: #25382c;
+        }
+        .budget-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .budget-chip {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #cfd8d1;
+            background: #ffffff;
+            color: #1b4332;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .budget-chip.active,
+        .budget-chip:hover {
+            background: #1b4332;
+            color: #ffffff;
+            border-color: #1b4332;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            font-family: inherit;
+        }
+        @media (max-width: 640px) {
+            .date-grid, .budget-toggle-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body class="planner-page">
 
-    <!-- SAME NAVBAR STRUCTURE AS OTHER PAGES -->
     <header class="navbar">
         <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
 
@@ -34,7 +162,7 @@
         <section class="planner-content">
 
             <div class="planner-top">
-                <p class="planner-eyebrow">YOUR WAYANAD JOURNEY STARTS HERE</p>
+                <p class="planner-eyebrow">YOUR KERALA MINI TRIP PLANNER</p>
 
                 <div class="progress-info">
                     <span id="step-label">STEP 01 / 04</span>
@@ -47,60 +175,135 @@
             </div>
 
 
-            <!-- STEP 1 -->
+            <!-- STEP 1: DESTINATION DISTRICT ON MAP -->
             <div class="planner-step active" data-step="1">
 
-                <p class="step-number">01 — THE STARTING POINT</p>
+                <p class="step-number">01 — DESTINATION DISTRICT</p>
 
-                <h1>Let's start with<br>where you are<span>.</span></h1>
+                <h1>Where in Kerala<br>are you heading<span>?</span></h1>
 
                 <p class="step-description">
-                    Every good journey begins somewhere. Tell us where
-                    you're starting from and what you'd like to spend.
+                    Click any district on the interactive Kerala map or pick one
+                    from the list to explore local spots in that district.
                 </p>
 
                 <div class="form-group">
-                    <label>Where are you starting from?</label>
+                    <label>Select your destination district</label>
 
-                    <div class="location-dropdown" id="location-dropdown">
-
-                        <button type="button" class="location-trigger"
-                                id="location-trigger" aria-expanded="false">
-                            <span id="location-display">Choose your starting location</span>
+                    <div class="location-dropdown" id="dest-dropdown">
+                        <button type="button" class="location-trigger" id="dest-trigger" aria-expanded="false">
+                            <span id="dest-display">Choose a Kerala district</span>
                             <span class="dropdown-arrow">⌄</span>
                         </button>
 
-                        <div class="location-options" id="location-options">
-
-                            <button type="button" data-location="Kalpetta">Kalpetta</button>
-                            <button type="button" data-location="Sulthan Bathery">Sulthan Bathery</button>
-                            <button type="button" data-location="Mananthavady">Mananthavady</button>
-                            <button type="button" data-location="Vythiri">Vythiri</button>
-                            <button type="button" data-location="Meppadi">Meppadi</button>
-                            <button type="button" data-location="Panamaram">Panamaram</button>
-                            <button type="button" data-location="Ambalavayal">Ambalavayal</button>
-                            <button type="button" data-location="Meenangadi">Meenangadi</button>
-                            <button type="button" data-location="Pulpally">Pulpally</button>
-                            <button type="button" data-location="Padinjarathara">Padinjarathara</button>
-                            <button type="button" data-location="Thirunelly">Thirunelly</button>
-                            <button type="button" data-location="Muttil">Muttil</button>
-                            <button type="button" data-location="Kaniyambetta">Kaniyambetta</button>
-                            <button type="button" data-location="Pozhuthana">Pozhuthana</button>
-
+                        <div class="location-options" id="dest-options">
+                            {% for district in districts %}
+                            <button type="button" data-dest="{{ district }}">{{ district }}</button>
+                            {% endfor %}
                         </div>
                     </div>
 
-                    <p class="field-error" id="location-error"></p>
+                    <div class="district-preview" id="district-preview">
+                        <p class="district-preview-title" id="district-preview-title"></p>
+                        <div class="preview-chips" id="district-preview-chips"></div>
+                    </div>
+
+                    <p class="field-error" id="dest-error"></p>
                 </div>
 
+            </div>
+
+
+            <!-- STEP 2: DATES -->
+            <div class="planner-step" data-step="2">
+
+                <p class="step-number">02 — TRAVEL DATES</p>
+
+                <h1>When are you<br>planning to go<span>?</span></h1>
+
+                <p class="step-description">
+                    Pick your start and end dates. Even a single-day outing works!
+                </p>
+
+                <div class="date-grid">
+                    <div class="form-group">
+                        <label for="from-date">From date</label>
+                        <input type="date" id="from-date" class="date-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="to-date">To date</label>
+                        <input type="date" id="to-date" class="date-input">
+                    </div>
+                </div>
+
+                <div class="duration-pill" id="duration-pill">1 Day Outing</div>
+                <p class="field-error" id="date-error"></p>
+
+            </div>
+
+
+            <!-- STEP 3: PEOPLE & BUDGET -->
+            <div class="planner-step" data-step="3">
+
+                <p class="step-number">03 — GROUP &amp; BUDGET</p>
+
+                <h1>Who's going &amp;<br>what's the budget<span>?</span></h1>
+
+                <p class="step-description">
+                    Group size helps split shared transport, and your budget shapes stays and activities.
+                </p>
+
+                <div class="choice-grid" style="margin-bottom: 20px;">
+                    <button type="button" class="choice-card" data-people="1" data-group="Solo Explorer">
+                        <span class="choice-number">01</span>
+                        <strong>Solo</strong>
+                        <small>1 person</small>
+                    </button>
+
+                    <button type="button" class="choice-card" data-people="2" data-group="Duo Adventure">
+                        <span class="choice-number">02</span>
+                        <strong>Duo</strong>
+                        <small>2 people</small>
+                    </button>
+
+                    <button type="button" class="choice-card" data-people="4" data-group="Squad">
+                        <span class="choice-number">03</span>
+                        <strong>Squad</strong>
+                        <small>4 people</small>
+                    </button>
+
+                    <button type="button" class="choice-card" data-people="6" data-group="Group Escape">
+                        <span class="choice-number">04</span>
+                        <strong>Group</strong>
+                        <small>6 people</small>
+                    </button>
+                </div>
+                <p class="field-error" id="people-error"></p>
 
                 <div class="form-group">
-                    <label for="budget">What's your budget per person?</label>
+                    <label>Budget preference</label>
+                    <div class="budget-toggle-row">
+                        <button type="button" class="transport-card budget-mode-card" data-budget-mode="budget">
+                            <strong>On a Budget</strong>
+                            <small>Keep costs lean &amp; smart</small>
+                        </button>
+                        <button type="button" class="transport-card budget-mode-card" data-budget-mode="custom">
+                            <strong>Custom Budget</strong>
+                            <small>Set ₹ amount per person</small>
+                        </button>
+                    </div>
 
-                    <div class="input-with-symbol">
+                    <div class="input-with-symbol" id="custom-budget-wrap" style="display: none;">
                         <span>₹</span>
-                        <input type="number" id="budget"
-                               placeholder="Enter your budget" min="1">
+                        <input type="number" id="budget-input" placeholder="Budget per person (e.g. 2500)" min="200">
+                    </div>
+
+                    <div class="budget-chips" id="budget-chips" style="display: none;">
+                        <button type="button" class="budget-chip" data-chip="1500">₹1,500</button>
+                        <button type="button" class="budget-chip" data-chip="3000">₹3,000</button>
+                        <button type="button" class="budget-chip" data-chip="5000">₹5,000</button>
+                        <button type="button" class="budget-chip" data-chip="8000">₹8,000</button>
                     </div>
 
                     <p class="field-error" id="budget-error"></p>
@@ -109,709 +312,562 @@
             </div>
 
 
-            <!-- STEP 2 -->
-            <div class="planner-step" data-step="2">
-
-                <p class="step-number">02 — YOUR COMPANY</p>
-
-                <h1>Who's joining<br>your journey<span>?</span></h1>
-
-                <p class="step-description">
-                    Whether it's a little solo escape or a day out
-                    with your favourite people, we've got you.
-                </p>
-
-                <div class="choice-grid">
-
-                    <button type="button" class="choice-card"
-                            data-group="Solo Explorer" data-value="1">
-                        <span class="choice-number">01</span>
-                        <strong>Solo Explorer</strong>
-                        <small>Just me · 1 person</small>
-                    </button>
-
-                    <button type="button" class="choice-card"
-                            data-group="Duo Adventure" data-value="2">
-                        <span class="choice-number">02</span>
-                        <strong>Duo Adventure</strong>
-                        <small>Two together · 2 people</small>
-                    </button>
-
-                    <button type="button" class="choice-card"
-                            data-group="Little Squad" data-value="3-4">
-                        <span class="choice-number">03</span>
-                        <strong>Little Squad</strong>
-                        <small>Close company · 3–4 people</small>
-                    </button>
-
-                    <button type="button" class="choice-card"
-                            data-group="Group Escape" data-value="5-8">
-                        <span class="choice-number">04</span>
-                        <strong>Group Escape</strong>
-                        <small>The whole gang · 5–8 people</small>
-                    </button>
-
-                </div>
-
-                <p class="field-error" id="group-error"></p>
-
-            </div>
-
-
-            <!-- STEP 3 -->
-            <div class="planner-step" data-step="3">
-
-                <p class="step-number">03 — YOUR KIND OF DAY</p>
-
-                <h1>What kind of day<br>are you dreaming of<span>?</span></h1>
-
-                <p class="step-description">
-                    Choose how much time you have and select the experiences
-                    you'd love to include in your outing.
-                </p>
-
-                <div class="form-group">
-                    <label for="duration">How much time do you have?</label>
-
-                    
-<div class="location-dropdown" id="duration-dropdown">
-
-    <button type="button" class="location-trigger"
-            id="duration-trigger" aria-expanded="false">
-        <span id="duration-display">Select your available time</span>
-        <span class="dropdown-arrow">⌄</span>
-    </button>
-
-    <div class="location-options" id="duration-options">
-        <button type="button" data-duration="Half day">Half day</button>
-        <button type="button" data-duration="Full day">Full day</button>
-        <button type="button" data-duration="Two days">Two days</button>
-    </div>
-
-</div>
-
-<select id="duration" style="display:none;" aria-hidden="true">
-    <option value="">Select your available time</option>
-    <option value="Half day">Half day</option>
-    <option value="Full day">Full day</option>
-    <option value="Two days">Two days</option>
-</select>
-
-
-                    <p class="field-error" id="duration-error"></p>
-                </div>
-
-
-                <div class="form-group mood-section">
-                    <label>What would you love to experience?</label>
-                    <p class="selection-hint">Choose one or more preferences</p>
-
-                    <div class="mood-grid">
-
-                        <button type="button" class="mood-card"
-                                data-mood="Nature & Peace">
-                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=700"
-                                 alt="Peaceful green forest">
-                            <span class="mood-card-title">Nature & Peace</span>
-                        </button>
-
-                        <button type="button" class="mood-card"
-                                data-mood="Adventure">
-                            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=700"
-                                 alt="Mountain adventure">
-                            <span class="mood-card-title">Adventure</span>
-                        </button>
-
-                        <button type="button" class="mood-card"
-                                data-mood="Sightseeing">
-                            <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700"
-                                 alt="Scenic landscape">
-                            <span class="mood-card-title">Sightseeing</span>
-                        </button>
-
-                        <button type="button" class="mood-card"
-                                data-mood="Relaxation">
-                            <img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=700"
-                                 alt="Peaceful relaxation">
-                            <span class="mood-card-title">Relaxation</span>
-                        </button>
-
-                        <button type="button" class="mood-card"
-                                data-mood="Cafes & Food">
-                            <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700"
-                                 alt="Cafe and coffee">
-                            <span class="mood-card-title">Cafes & Food</span>
-                        </button>
-
-                    </div>
-
-                    <p class="field-error" id="mood-error"></p>
-                </div>
-
-            </div>
-
-
-            <!-- STEP 4 -->
+            <!-- STEP 4: INTEREST / MOOD -->
             <div class="planner-step" data-step="4">
 
-                <p class="step-number">04 — THE WAY YOU TRAVEL</p>
+                <p class="step-number">04 — YOUR MOOD</p>
 
-                <h1>How would you<br>like to travel<span>?</span></h1>
+                <h1>What are you<br>in the mood for<span>?</span></h1>
 
                 <p class="step-description">
-                    Choose how you'd prefer to explore Wayanad.
-                    We'll keep your travel preference in mind.
+                    Pick one or more vibes and we'll craft tailored outing options in your chosen district.
                 </p>
 
-                <div class="transport-grid">
-
-                    <button type="button" class="transport-card"
-                            data-transport="Car">
-                        <strong>Car</strong>
-                        <small>Comfortable & flexible</small>
+                <div class="mood-grid">
+                    <button type="button" class="mood-card" data-mood="Hill Stations">
+                        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700" alt="Hill Stations">
+                        <span class="mood-card-title">Hill Stations</span>
                     </button>
 
-                    <button type="button" class="transport-card"
-                            data-transport="Bike">
-                        <strong>Bike</strong>
-                        <small>For the open roads</small>
+                    <button type="button" class="mood-card" data-mood="Backwaters">
+                        <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=700" alt="Backwaters">
+                        <span class="mood-card-title">Backwaters</span>
                     </button>
 
-                    <button type="button" class="transport-card"
-                            data-transport="Public Transport">
-                        <strong>Public Transport</strong>
-                        <small>Local travel</small>
+                    <button type="button" class="mood-card" data-mood="Beaches">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=700" alt="Beaches">
+                        <span class="mood-card-title">Beaches</span>
                     </button>
 
-                    <button type="button" class="transport-card"
-                            data-transport="Not Decided">
-                        <strong>Not Decided</strong>
-                        <small>Help me figure it out</small>
+                    <button type="button" class="mood-card" data-mood="Wildlife & Forests">
+                        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=700" alt="Wildlife and Forests">
+                        <span class="mood-card-title">Wildlife &amp; Forests</span>
                     </button>
 
+                    <button type="button" class="mood-card" data-mood="Heritage & Culture">
+                        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700" alt="Heritage and Culture">
+                        <span class="mood-card-title">Heritage &amp; Culture</span>
+                    </button>
+
+                    <button type="button" class="mood-card" data-mood="Adventure & Treks">
+                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=700" alt="Adventure and Treks">
+                        <span class="mood-card-title">Adventure &amp; Treks</span>
+                    </button>
+
+                    <button type="button" class="mood-card" data-mood="Cafes & Food">
+                        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700" alt="Cafes and Food">
+                        <span class="mood-card-title">Cafes &amp; Food</span>
+                    </button>
                 </div>
 
-                <p class="field-error" id="transport-error"></p>
+                <div class="form-group" style="margin-top: 18px;">
+                    <label for="custom-mood">Or write your own mood / vibe (optional)</label>
+                    <input type="text" id="custom-mood" class="date-input"
+                           placeholder="e.g. quiet waterfalls, misty viewpoints, local tea shops, photography">
+                </div>
+
+                <p class="field-error" id="mood-error"></p>
 
             </div>
 
 
             <!-- NAVIGATION -->
             <div class="planner-navigation">
-
-                <button type="button" id="back-button"
-                        class="back-button" disabled>
+                <button type="button" id="back-button" class="back-button" disabled>
                     ← Back
                 </button>
-
-                <button type="button" id="next-button"
-                        class="next-button">
+                <button type="button" id="next-button" class="next-button">
                     Continue →
                 </button>
-
             </div>
 
 
-            <!-- COMPLETION -->
+            <!-- COMPLETION SUMMARY -->
             <div class="planner-complete" id="planner-complete">
-
                 <div class="complete-icon">✦</div>
-
-                <p class="step-number">YOUR JOURNEY, YOUR WAY</p>
-
-                <h1>Your preferences<br>are all set<span>.</span></h1>
-
+                <p class="step-number">READY TO EXPLORE KERALA</p>
+                <h1>Your mini trip brief<br>is ready<span>.</span></h1>
                 <p class="step-description">
-                    Your outing preferences are ready.
-                    Let's use them to plan your Wayanad experience.
+                    Review your details below and generate personalized outing options.
                 </p>
 
                 <div class="summary-card" id="summary-card"></div>
 
-                <button type="button" class="next-button generate-button"
-                        id="generate-button">
-                    Generate My Itinerary →
-                </button>
-
+                <div class="complete-actions">
+                    <button type="button" id="edit-button" class="back-button">← Edit Choices</button>
+                    <button type="button" id="generate-button" class="next-button">Show Trip Options →</button>
+                </div>
             </div>
 
         </section>
 
 
-        <!-- IMAGE PANEL -->
+        <!-- INTERACTIVE KERALA MAP PANEL -->
         <aside class="planner-image-panel">
-
-            <img
-                id="planner-image"
-                src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
-                alt="Beautiful green mountain landscape"
-            >
-
+            <button type="button" class="map-reset-btn" id="map-reset-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                View All Kerala
+            </button>
+            <div id="kerala-map"></div>
             <div class="image-overlay"></div>
 
             <div class="image-content">
-                <p id="image-eyebrow">A LITTLE ESCAPE GOES A LONG WAY</p>
-
-                <h2 id="image-heading">
-                    Find your<br>kind of escape.
-                </h2>
-
+                <p id="image-eyebrow">EXPLORE GOD'S OWN COUNTRY</p>
+                <h2 id="image-heading">Pick your<br>Kerala district.</h2>
                 <p id="image-description">
-                    Somewhere between the mountains and the mist,
-                    there's a place waiting for you.
+                    Click any district on the map to zoom in and preview its top spots.
                 </p>
             </div>
 
             <div class="image-bottom">
-                <span>WAYANAD, KERALA</span>
-                <span>OFFWEGO — EXPLORE YOUR WAY</span>
+                <span id="map-footer-location">KERALA, INDIA</span>
+                <span>OFFWEGO — MINI TRIP PLANNER</span>
             </div>
-
         </aside>
 
     </main>
 
 
-    <script>
+    <!-- HIDDEN POST FORM TO RESULTS -->
+    <form id="planner-submit-form" method="POST" action="{% url 'results' %}" style="display: none;">
+        {% csrf_token %}
+        <input type="hidden" name="destination_district" id="f-dest">
+        <input type="hidden" name="from_date" id="f-from-date">
+        <input type="hidden" name="to_date" id="f-to-date">
+        <input type="hidden" name="people_count" id="f-people">
+        <input type="hidden" name="budget_mode" id="f-budget-mode">
+        <input type="hidden" name="budget_per_person" id="f-budget">
+        <input type="hidden" name="interests" id="f-interests">
+        <input type="hidden" name="custom_mood" id="f-custom-mood">
+    </form>
 
+
+    <!-- LOADING OVERLAY -->
+    <div class="loading-screen" id="loading-screen" style="display: none;">
+        <div class="loading-content">
+            <p class="loading-small">CRAFTING YOUR KERALA OUTINGS</p>
+            <h1>Your trip options are taking shape...</h1>
+            <p class="loading-description">
+                Calculating travel costs, routes, and the best spots for your dates.
+            </p>
+            <div class="loading-spinner"></div>
+            <p class="loading-status">Generating personalised Kerala itineraries</p>
+        </div>
+    </div>
+
+
+    <script>
+        const DISTRICT_DATA = {{ district_data_json|safe }};
+        const totalSteps = 4;
         let currentStep = 1;
 
         const userChoices = {
-            location: "",
-            budget: "",
-            group: "",
-            groupSize: "",
-            duration: "",
+            destination: "",
+            fromDate: "",
+            toDate: "",
+            numDays: 1,
+            peopleCount: 0,
+            groupLabel: "",
+            budgetMode: "",
+            budgetPerPerson: 1500,
             moods: [],
-            transport: ""
+            customMood: ""
         };
 
+        // --- MAP SETUP (SATELLITE HYBRID + STREET TOGGLE) ---
+        const keralaMap = L.map("kerala-map", {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView([10.35, 76.45], 7);
 
-        const stepImages = {
-            1: {
-                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
-                eyebrow: "A LITTLE ESCAPE GOES A LONG WAY",
-                heading: "Find your<br>kind of escape.",
-                description: "Somewhere between the mountains and the mist, there's a place waiting for you."
-            },
-            2: {
-                image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200",
-                eyebrow: "GOOD TIMES ARE BETTER TOGETHER",
-                heading: "Make memories<br>along the way.",
-                description: "The best journeys are often the ones shared with your favourite people."
-            },
-            3: {
-                image: "https://images.unsplash.com/photo-1472396961693-142e6e269027?w=1200",
-                eyebrow: "EVERY MOOD HAS A DESTINATION",
-                heading: "Choose your<br>kind of day.",
-                description: "From quiet nature escapes to exciting adventures, let your mood lead the way."
-            },
-            4: {
-                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200",
-                eyebrow: "THE JOURNEY MATTERS TOO",
-                heading: "Take the scenic<br>route.",
-                description: "Get ready to discover the beauty of Wayanad, one road at a time."
-            }
-        };
+        const osmDetailed = L.tileLayer(
+            "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenStreetMap France &amp; OSM contributors", maxZoom: 20 }
+        ).addTo(keralaMap);
 
+        const satelliteLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            { attribution: "Tiles &copy; Esri", maxZoom: 19 }
+        );
+        const labelsOverlay = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, pane: "overlayPane" }
+        );
+        const roadsOverlay = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, pane: "overlayPane" }
+        );
+        const satelliteHybrid = L.layerGroup([satelliteLayer, roadsOverlay, labelsOverlay]);
 
-        const steps = document.querySelectorAll(".planner-step");
-        const nextButton = document.getElementById("next-button");
-        const backButton = document.getElementById("back-button");
+        const topoLayer = L.tileLayer(
+            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenTopoMap &amp; OSM contributors", maxZoom: 17 }
+        );
 
+        L.control.layers(
+            { "Detailed Kerala (OSM)": osmDetailed, "Satellite View": satelliteHybrid, "Terrain & Trails": topoLayer },
+            null,
+            { position: "topleft" }
+        ).addTo(keralaMap);
 
-        // LOCATION DROPDOWN
+        const districtLayer = L.layerGroup().addTo(keralaMap);
+        const spotLayer = L.layerGroup().addTo(keralaMap);
+        const mapResetBtn = document.getElementById("map-reset-btn");
 
-        const locationTrigger = document.getElementById("location-trigger");
-        const locationOptions = document.getElementById("location-options");
-        const locationDisplay = document.getElementById("location-display");
+        function renderAllDistrictMarkers() {
+            districtLayer.clearLayers();
+            spotLayer.clearLayers();
+            Object.entries(DISTRICT_DATA).forEach(([name, info]) => {
+                const marker = L.circleMarker(info.coords, {
+                    radius: 8,
+                    fillColor: "#1b4332",
+                    color: "#ffffff",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                }).addTo(districtLayer);
 
-        locationTrigger.addEventListener("click", function () {
-            const isOpen = locationOptions.classList.toggle("show");
-            locationTrigger.classList.toggle("open", isOpen);
-            locationTrigger.setAttribute("aria-expanded", isOpen);
+                marker.bindTooltip(name, { direction: "top", offset: [0, -6] });
+                marker.on("click", () => selectDestinationDistrict(name));
+            });
+            mapResetBtn.style.display = "none";
+        }
+
+        function focusDistrictOnMap(name) {
+            const info = DISTRICT_DATA[name];
+            if (!info) return;
+
+            districtLayer.clearLayers();
+            spotLayer.clearLayers();
+
+            // Highlight selected district center + interactive local spots
+            keralaMap.flyTo(info.coords, 10, { duration: 0.85 });
+
+            info.spots.forEach(spot => {
+                const m = L.marker([spot.lat, spot.lng]).addTo(spotLayer);
+                m.bindPopup(
+                    `<strong>${spot.name}</strong><br>` +
+                    `<small>${spot.vibe} · Entry ₹${spot.entry}</small><br>` +
+                    `<span style="font-size:12px;">${spot.desc}</span>`
+                );
+            });
+
+            mapResetBtn.style.display = "inline-block";
+            document.getElementById("image-heading").innerHTML = `${name}<br>District.`;
+            document.getElementById("image-description").textContent =
+                `Showing ${info.spots.length} popular spots in ${name}. Click any pin to inspect.`;
+            document.getElementById("map-footer-location").textContent = `${name.toUpperCase()}, KERALA`;
+        }
+
+        mapResetBtn.addEventListener("click", () => {
+            keralaMap.flyTo([10.35, 76.45], 7, { duration: 0.7 });
+            renderAllDistrictMarkers();
+            document.getElementById("image-heading").innerHTML = "Pick your<br>Kerala district.";
+            document.getElementById("image-description").textContent =
+                "Click any district on the map to zoom in and preview its top spots.";
+            document.getElementById("map-footer-location").textContent = "KERALA, INDIA";
         });
 
-        document.querySelectorAll("[data-location]").forEach(option => {
-            option.addEventListener("click", function () {
+        renderAllDistrictMarkers();
 
-                userChoices.location = this.dataset.location;
-                locationDisplay.textContent = userChoices.location;
+        // --- STEP 1: DESTINATION DROPDOWN ---
+        const destTrigger = document.getElementById("dest-trigger");
+        const destOptions = document.getElementById("dest-options");
+        const destDisplay = document.getElementById("dest-display");
 
-                document.querySelectorAll("[data-location]").forEach(item => {
-                    item.classList.remove("chosen");
-                });
+        destTrigger.addEventListener("click", () => {
+            const open = destOptions.classList.toggle("show");
+            destTrigger.classList.toggle("open", open);
+            destTrigger.setAttribute("aria-expanded", open);
+        });
 
-                this.classList.add("chosen");
-                locationOptions.classList.remove("show");
-                locationTrigger.classList.remove("open");
-                locationTrigger.setAttribute("aria-expanded", "false");
+        function selectDestinationDistrict(name) {
+            userChoices.destination = name;
+            destDisplay.textContent = name;
 
-                clearError("location-error");
+            document.querySelectorAll("[data-dest]").forEach(btn => {
+                btn.classList.toggle("chosen", btn.dataset.dest === name);
+            });
+
+            destOptions.classList.remove("show");
+            destTrigger.classList.remove("open");
+            destTrigger.setAttribute("aria-expanded", "false");
+            clearError("dest-error");
+            focusDistrictOnMap(name);
+
+            const info = DISTRICT_DATA[name];
+            const previewBox = document.getElementById("district-preview");
+            const previewTitle = document.getElementById("district-preview-title");
+            const previewChips = document.getElementById("district-preview-chips");
+            if (info && previewBox) {
+                previewTitle.textContent = `${name} selected · Top spots on map:`;
+                previewChips.innerHTML = info.spots
+                    .map(s => `<span class="preview-chip">${s.name}</span>`)
+                    .join("");
+                previewBox.style.display = "block";
+            }
+        }
+
+        document.querySelectorAll("[data-dest]").forEach(btn => {
+            btn.addEventListener("click", () => selectDestinationDistrict(btn.dataset.dest));
+        });
+
+        document.addEventListener("click", e => {
+            if (!document.getElementById("dest-dropdown").contains(e.target)) {
+                destOptions.classList.remove("show");
+                destTrigger.classList.remove("open");
+            }
+        });
+
+        // --- STEP 3: DATES ---
+        const fromInput = document.getElementById("from-date");
+        const toInput = document.getElementById("to-date");
+        const durationPill = document.getElementById("duration-pill");
+
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        const fmtDate = d => d.toISOString().split("T")[0];
+
+        fromInput.min = fmtDate(today);
+        fromInput.value = fmtDate(today);
+        toInput.min = fmtDate(today);
+        toInput.value = fmtDate(tomorrow);
+
+        function updateDuration() {
+            const f = fromInput.value;
+            const t = toInput.value;
+            if (!f || !t) return;
+            const d1 = new Date(f);
+            const d2 = new Date(t);
+            if (d2 < d1) {
+                toInput.value = f;
+            }
+            const diffDays = Math.max(1, Math.round((new Date(toInput.value) - d1) / 86400000) + 1);
+            userChoices.fromDate = fromInput.value;
+            userChoices.toDate = toInput.value;
+            userChoices.numDays = diffDays;
+            durationPill.textContent = diffDays === 1
+                ? "1 Day Outing"
+                : `${diffDays} Days · ${diffDays - 1} Night${diffDays > 2 ? "s" : ""}`;
+            clearError("date-error");
+        }
+        fromInput.addEventListener("change", () => {
+            toInput.min = fromInput.value;
+            updateDuration();
+        });
+        toInput.addEventListener("change", updateDuration);
+        updateDuration();
+
+        // --- STEP 4: PEOPLE & BUDGET ---
+        document.querySelectorAll(".choice-card[data-people]").forEach(card => {
+            card.addEventListener("click", function () {
+                document.querySelectorAll(".choice-card[data-people]").forEach(c => c.classList.remove("selected"));
+                this.classList.add("selected");
+                userChoices.peopleCount = parseInt(this.dataset.people, 10);
+                userChoices.groupLabel = this.dataset.group;
+                clearError("people-error");
             });
         });
 
-        document.addEventListener("click", function (event) {
-            if (!document.getElementById("location-dropdown").contains(event.target)) {
-                locationOptions.classList.remove("show");
-                locationTrigger.classList.remove("open");
-                locationTrigger.setAttribute("aria-expanded", "false");
-            }
+        const customBudgetWrap = document.getElementById("custom-budget-wrap");
+        const budgetChipsWrap = document.getElementById("budget-chips");
+        const budgetInput = document.getElementById("budget-input");
+
+        document.querySelectorAll(".budget-mode-card").forEach(card => {
+            card.addEventListener("click", function () {
+                document.querySelectorAll(".budget-mode-card").forEach(c => c.classList.remove("selected"));
+                this.classList.add("selected");
+                userChoices.budgetMode = this.dataset.budgetMode;
+                if (userChoices.budgetMode === "custom") {
+                    customBudgetWrap.style.display = "flex";
+                    budgetChipsWrap.style.display = "flex";
+                } else {
+                    customBudgetWrap.style.display = "none";
+                    budgetChipsWrap.style.display = "none";
+                    userChoices.budgetPerPerson = 1200 * userChoices.numDays;
+                }
+                clearError("budget-error");
+            });
         });
 
+        document.querySelectorAll(".budget-chip").forEach(chip => {
+            chip.addEventListener("click", function () {
+                document.querySelectorAll(".budget-chip").forEach(c => c.classList.remove("active"));
+                this.classList.add("active");
+                budgetInput.value = this.dataset.chip;
+                userChoices.budgetPerPerson = parseInt(this.dataset.chip, 10);
+                clearError("budget-error");
+            });
+        });
 
-        // PROGRESS AND STEP DISPLAY
+        budgetInput.addEventListener("input", () => {
+            document.querySelectorAll(".budget-chip").forEach(c => {
+                c.classList.toggle("active", c.dataset.chip === budgetInput.value);
+            });
+            clearError("budget-error");
+        });
+
+        // --- STEP 5: MOODS ---
+        const customMoodInput = document.getElementById("custom-mood");
+        customMoodInput.addEventListener("input", () => {
+            userChoices.customMood = customMoodInput.value.trim();
+            clearError("mood-error");
+        });
+
+        document.querySelectorAll(".mood-card").forEach(card => {
+            card.addEventListener("click", function () {
+                this.classList.toggle("selected");
+                const mood = this.dataset.mood;
+                if (userChoices.moods.includes(mood)) {
+                    userChoices.moods = userChoices.moods.filter(m => m !== mood);
+                } else {
+                    userChoices.moods.push(mood);
+                }
+                clearError("mood-error");
+            });
+        });
+
+        // --- NAVIGATION & VALIDATION ---
+        function clearError(id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = "";
+        }
 
         function updatePlanner() {
+            document.querySelectorAll(".planner-step").forEach(step => {
+                const n = Number(step.dataset.step);
+                step.classList.toggle("active", n === currentStep);
+                step.style.display = n === currentStep ? "block" : "none";
+            });
+            document.getElementById("step-label").textContent = `STEP 0${currentStep} / 0${totalSteps}`;
+            const pct = Math.round(((currentStep - 1) / totalSteps) * 100);
+            document.getElementById("step-percent").textContent = `${pct}% COMPLETED`;
+            document.getElementById("progress-fill").style.width = `${pct}%`;
 
-            steps.forEach(step => step.classList.remove("active"));
-
-            document.querySelector(`[data-step="${currentStep}"]`)
-                .classList.add("active");
-
-            document.getElementById("step-label").textContent =
-                `STEP 0${currentStep} / 04`;
-
-            const progress = (currentStep - 1) * 25;
-
-            document.getElementById("step-percent").textContent =
-                `${progress}% COMPLETED`;
-
-            document.getElementById("progress-fill").style.width =
-                `${progress}%`;
-
-            backButton.disabled = currentStep === 1;
-
-            nextButton.textContent =
-                currentStep === 4 ? "Review My Choices →" : "Continue →";
-
-            const photo = stepImages[currentStep];
-
-            document.getElementById("planner-image").src = photo.image;
-            document.getElementById("image-eyebrow").textContent = photo.eyebrow;
-            document.getElementById("image-heading").innerHTML = photo.heading;
-            document.getElementById("image-description").textContent =
-                photo.description;
+            document.getElementById("back-button").disabled = currentStep === 1;
+            document.getElementById("next-button").textContent =
+                currentStep === totalSteps ? "Review Plan →" : "Continue →";
         }
 
-
-        // ERROR MESSAGE HELPERS
-
-        function showError(id, message) {
-            const element = document.getElementById(id);
-            element.textContent = message;
-            element.classList.add("visible");
+        function validateStep(step) {
+            if (step === 1) {
+                if (!userChoices.destination) {
+                    document.getElementById("dest-error").textContent = "Please select a Kerala district on the map or dropdown.";
+                    return false;
+                }
+            } else if (step === 2) {
+                if (!fromInput.value || !toInput.value) {
+                    document.getElementById("date-error").textContent = "Please select both travel dates.";
+                    return false;
+                }
+                updateDuration();
+            } else if (step === 3) {
+                if (!userChoices.peopleCount) {
+                    document.getElementById("people-error").textContent = "Please select your group size.";
+                    return false;
+                }
+                if (!userChoices.budgetMode) {
+                    document.getElementById("budget-error").textContent = "Please choose a budget option.";
+                    return false;
+                }
+                if (userChoices.budgetMode === "custom") {
+                    const val = parseInt(budgetInput.value, 10);
+                    if (!val || val < 200) {
+                        document.getElementById("budget-error").textContent = "Please enter a budget of at least ₹200 per person.";
+                        return false;
+                    }
+                    userChoices.budgetPerPerson = val;
+                }
+            } else if (step === 4) {
+                userChoices.customMood = customMoodInput.value.trim();
+                if (userChoices.moods.length === 0 && !userChoices.customMood) {
+                    document.getElementById("mood-error").textContent = "Please pick at least one mood or write your own.";
+                    return false;
+                }
+            }
+            return true;
         }
 
-        function clearError(id) {
-            const element = document.getElementById(id);
-            element.textContent = "";
-            element.classList.remove("visible");
-        }
-
-
-        // STEP VALIDATION
-
-        function validateStep() {
-
-            let valid = true;
-
-            if (currentStep === 1) {
-
-                userChoices.budget = document.getElementById("budget").value.trim();
-
-                if (!userChoices.location) {
-                    showError("location-error", "Please select your starting location.");
-                    valid = false;
-                } else {
-                    clearError("location-error");
-                }
-
-                if (!userChoices.budget || Number(userChoices.budget) <= 0) {
-                    showError("budget-error", "Please enter a valid budget per person.");
-                    valid = false;
-                } else {
-                    clearError("budget-error");
-                }
-            }
-
-
-            if (currentStep === 2) {
-
-                if (!userChoices.group) {
-                    showError("group-error", "Please choose who is joining your journey.");
-                    valid = false;
-                } else {
-                    clearError("group-error");
-                }
-            }
-
-
-            if (currentStep === 3) {
-
-                userChoices.duration = document.getElementById("duration").value;
-
-                if (!userChoices.duration) {
-                    showError("duration-error", "Please select your available time.");
-                    valid = false;
-                } else {
-                    clearError("duration-error");
-                }
-
-                if (userChoices.moods.length === 0) {
-                    showError("mood-error", "Please choose at least one outing preference.");
-                    valid = false;
-                } else {
-                    clearError("mood-error");
-                }
-            }
-
-
-            if (currentStep === 4) {
-
-                if (!userChoices.transport) {
-                    showError("transport-error", "Please select your preferred transport.");
-                    valid = false;
-                } else {
-                    clearError("transport-error");
-                }
-            }
-
-            return valid;
-        }
-
-
-        // CONTINUE BUTTON
-
-        nextButton.addEventListener("click", function () {
-
-            if (!validateStep()) return;
-
-            if (currentStep < 4) {
+        document.getElementById("next-button").addEventListener("click", () => {
+            if (!validateStep(currentStep)) return;
+            if (currentStep < totalSteps) {
                 currentStep++;
                 updatePlanner();
             } else {
                 showSummary();
             }
-
         });
 
-
-        // BACK BUTTON
-
-        backButton.addEventListener("click", function () {
-
+        document.getElementById("back-button").addEventListener("click", () => {
             if (currentStep > 1) {
                 currentStep--;
                 updatePlanner();
             }
-
         });
-
-
-        // GROUP SELECTION
-
-        document.querySelectorAll(".choice-card").forEach(card => {
-
-            card.addEventListener("click", function () {
-
-                document.querySelectorAll(".choice-card").forEach(item => {
-                    item.classList.remove("selected");
-                });
-
-                this.classList.add("selected");
-
-                userChoices.group = this.dataset.group;
-                userChoices.groupSize = this.dataset.value;
-
-                clearError("group-error");
-            });
-
-        });
-
-
-        // MULTIPLE MOOD SELECTION
-
-        document.querySelectorAll(".mood-card").forEach(card => {
-
-            card.addEventListener("click", function () {
-
-                const mood = this.dataset.mood;
-
-                if (userChoices.moods.includes(mood)) {
-                    userChoices.moods = userChoices.moods.filter(item => item !== mood);
-                    this.classList.remove("selected");
-                } else {
-                    userChoices.moods.push(mood);
-                    this.classList.add("selected");
-                }
-
-                if (userChoices.moods.length > 0) {
-                    clearError("mood-error");
-                }
-
-            });
-
-        });
-
-
-       
- // CUSTOM DURATION DROPDOWN
-
-const durationTrigger = document.getElementById("duration-trigger");
-const durationOptions = document.getElementById("duration-options");
-const durationDisplay = document.getElementById("duration-display");
-const durationSelect = document.getElementById("duration");
-
-durationTrigger.addEventListener("click", function () {
-    const isOpen = durationOptions.classList.toggle("show");
-
-    durationTrigger.classList.toggle("open", isOpen);
-    durationTrigger.setAttribute("aria-expanded", isOpen);
-});
-
-document.querySelectorAll("[data-duration]").forEach(option => {
-    option.addEventListener("click", function () {
-
-        const selectedTime = this.dataset.duration;
-
-        durationSelect.value = selectedTime;
-        durationSelect.dispatchEvent(new Event("change"));
-
-        durationDisplay.textContent = selectedTime;
-
-        document.querySelectorAll("[data-duration]").forEach(item => {
-            item.classList.remove("chosen");
-        });
-
-        this.classList.add("chosen");
-
-        durationOptions.classList.remove("show");
-        durationTrigger.classList.remove("open");
-        durationTrigger.setAttribute("aria-expanded", "false");
-    });
-});
-
-document.addEventListener("click", function (event) {
-    if (!document.getElementById("duration-dropdown").contains(event.target)) {
-        durationOptions.classList.remove("show");
-        durationTrigger.classList.remove("open");
-        durationTrigger.setAttribute("aria-expanded", "false");
-    }
-});
-
-
-
-        // TRANSPORT SELECTION
-
-        document.querySelectorAll(".transport-card").forEach(card => {
-
-            card.addEventListener("click", function () {
-
-                document.querySelectorAll(".transport-card").forEach(item => {
-                    item.classList.remove("selected");
-                });
-
-                this.classList.add("selected");
-
-                userChoices.transport = this.dataset.transport;
-
-                clearError("transport-error");
-            });
-
-        });
-
-
-        // SUMMARY
 
         function showSummary() {
-
             document.querySelector(".planner-content").classList.add("completed");
-
             document.querySelector(".planner-top").style.display = "none";
-
-            document.querySelectorAll(".planner-step").forEach(step => {
-                step.style.display = "none";
-            });
-
+            document.querySelectorAll(".planner-step").forEach(s => s.style.display = "none");
             document.querySelector(".planner-navigation").style.display = "none";
-
             document.getElementById("planner-complete").style.display = "block";
-
-            document.getElementById("step-percent").textContent = "100% COMPLETED";
-            document.getElementById("progress-fill").style.width = "100%";
 
             const summary = document.getElementById("summary-card");
             summary.innerHTML = "";
 
-            const details = [
-                ["Starting point", userChoices.location],
-                ["Budget per person", "₹" + userChoices.budget],
-                ["Your group", userChoices.group + " (" + userChoices.groupSize + " people)"],
-                ["Available time", userChoices.duration],
-                ["Preferences", userChoices.moods.join(", ")],
-                ["Transport", userChoices.transport]
+            const budgetLabel = userChoices.budgetMode === "budget"
+                ? `On a Budget (~₹${userChoices.budgetPerPerson}/person)`
+                : `₹${userChoices.budgetPerPerson} per person`;
+
+            const combinedMoods = [...userChoices.moods];
+            if (userChoices.customMood) combinedMoods.push(userChoices.customMood);
+
+            const rows = [
+                ["Destination District", `${userChoices.destination}, Kerala`],
+                ["Dates", `${userChoices.fromDate} → ${userChoices.toDate} (${userChoices.numDays} day${userChoices.numDays > 1 ? "s" : ""})`],
+                ["Group", `${userChoices.groupLabel} (${userChoices.peopleCount} people)`],
+                ["Budget", budgetLabel],
+                ["Interests", combinedMoods.join(", ")]
             ];
 
-            details.forEach(([label, value]) => {
+            rows.forEach(([k, v]) => {
                 const row = document.createElement("div");
-                const title = document.createElement("span");
-                const detail = document.createElement("strong");
-
-                title.textContent = label;
-                detail.textContent = value;
-
-                row.appendChild(title);
-                row.appendChild(detail);
+                const span = document.createElement("span");
+                const strong = document.createElement("strong");
+                span.textContent = k;
+                strong.textContent = v;
+                row.appendChild(span);
+                row.appendChild(strong);
                 summary.appendChild(row);
             });
         }
 
+        document.getElementById("edit-button").addEventListener("click", () => {
+            document.querySelector(".planner-content").classList.remove("completed");
+            document.querySelector(".planner-top").style.display = "block";
+            document.querySelector(".planner-navigation").style.display = "flex";
+            document.getElementById("planner-complete").style.display = "none";
+            currentStep = 1;
+            updatePlanner();
+        });
 
-       
-// GENERATE BUTTON
+        document.getElementById("generate-button").addEventListener("click", () => {
+            document.getElementById("f-dest").value = userChoices.destination;
+            document.getElementById("f-from-date").value = userChoices.fromDate;
+            document.getElementById("f-to-date").value = userChoices.toDate;
+            document.getElementById("f-people").value = userChoices.peopleCount;
+            document.getElementById("f-budget-mode").value = userChoices.budgetMode;
+            document.getElementById("f-budget").value = userChoices.budgetPerPerson;
+            document.getElementById("f-interests").value = userChoices.moods.join(",");
+            document.getElementById("f-custom-mood").value = userChoices.customMood;
 
-document.getElementById("generate-button").addEventListener("click", function () {
+            document.getElementById("loading-screen").style.display = "flex";
+            document.getElementById("planner-submit-form").submit();
+        });
 
-    const loadingScreen = document.getElementById("loading-screen");
-
-    if (loadingScreen) {
-        loadingScreen.style.display = "flex";
-    }
-
-});
-
-updatePlanner();
-
-
+        updatePlanner();
     </script>
-
-
-<!-- ITINERARY LOADING SCREEN -->
-<div class="loading-screen" id="loading-screen" style="display: none;">
-
-    <div class="loading-content">
-
-        <p class="loading-small">YOUR NEXT ADVENTURE BEGINS HERE</p>
-
-        <h1>Your adventure is taking shape...</h1>
-
-        <p class="loading-description">
-            We're finding the perfect places for your
-            Wayanad escape.
-        </p>
-
-        <div class="loading-spinner"></div>
-
-        <p class="loading-status">
-            Preparing your personalised itinerary
-        </p>
-
-    </div>
-
-</div>
-
 
 </body>
 </html>
-

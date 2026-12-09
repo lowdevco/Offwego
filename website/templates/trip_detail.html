@@ -1,0 +1,645 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ trip.title }} — {{ params.destination_district }} | Offwego</title>
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/result.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        body {
+            background: #f6f7f4;
+            color: #18231c;
+            margin: 0;
+        }
+        .navbar {
+            position: relative !important;
+            background: #ffffff;
+            border-bottom: 1px solid #e3e8e4;
+        }
+        .navbar .logo,
+        .navbar .nav-links a {
+            color: #18231c !important;
+        }
+        .trip-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .action-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #1b4332;
+            border: 1px solid #cfd8d1;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            background: #edf4ef;
+            border-color: #1b4332;
+        }
+        .action-btn.primary {
+            background: #1b4332;
+            color: #ffffff;
+            border-color: #1b4332;
+        }
+        .action-btn.primary:hover {
+            background: #143326;
+        }
+        .hero-card {
+            background: #ffffff;
+            border: 1px solid #e3e8e4;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #2d6a4f;
+            margin: 0 0 8px;
+        }
+        .hero-card h1 {
+            margin: 0 0 8px;
+            font-size: clamp(26px, 3.5vw, 36px);
+            line-height: 1.15;
+        }
+        .hero-tagline {
+            margin: 0 0 16px;
+            font-size: 15px;
+            color: #506155;
+        }
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .meta-pill {
+            background: #f4f7f5;
+            border: 1px solid #dfe5e0;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            color: #26382d;
+        }
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .detail-panel {
+            background: #ffffff;
+            border: 1px solid #e3e8e4;
+            border-radius: 18px;
+            padding: 26px;
+        }
+        .essentials-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .essential-card {
+            background: #f6f8f6;
+            border: 1px solid #e6ece7;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .essential-card span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #4f6456;
+            margin-bottom: 4px;
+        }
+        .essential-card strong {
+            font-size: 13px;
+            color: #18231c;
+            display: block;
+            line-height: 1.4;
+        }
+        .budget-table {
+            border: 1px solid #e3e8e4;
+            border-radius: 14px;
+            overflow: hidden;
+            margin: 10px 0 24px;
+        }
+        .budget-row {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #eef2ee;
+            font-size: 13px;
+        }
+        .budget-row:last-child {
+            border-bottom: none;
+            background: #f2f7f3;
+            font-weight: 700;
+        }
+        .budget-cat {
+            font-weight: 600;
+            color: #1b4332;
+        }
+        .budget-note {
+            color: #55665b;
+        }
+        .budget-amt {
+            font-weight: 700;
+            color: #16241b;
+            white-space: nowrap;
+        }
+        .day-block {
+            margin-bottom: 22px;
+        }
+        .day-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1b4332;
+            margin: 0 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e6ece7;
+        }
+        .time-slot {
+            display: grid;
+            grid-template-columns: 138px 1fr;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px dashed #e5ebe6;
+        }
+        .time-slot:last-child {
+            border-bottom: none;
+        }
+        .slot-time {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1b4332;
+        }
+        .slot-duration {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #58695e;
+            background: #eef3ef;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .slot-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .slot-title-row strong {
+            font-size: 14px;
+            color: #16241b;
+        }
+        .slot-cost {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2d6a4f;
+            white-space: nowrap;
+        }
+        .slot-travel {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #4f6356;
+            margin: 3px 0;
+        }
+        .slot-details {
+            font-size: 13px;
+            color: #526357;
+            margin: 4px 0 0;
+            line-height: 1.45;
+        }
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .info-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #f3f7f4;
+            border: 1px solid #dce6df;
+            color: #213428;
+        }
+        .stops-list {
+            margin-top: 12px;
+            display: grid;
+            gap: 10px;
+        }
+        .stop-item {
+            background: #f8faf8;
+            border: 1px solid #e6ece7;
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+        }
+        .stop-item:hover {
+            border-color: #1b4332;
+        }
+        .gmaps-link {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1b4332;
+            text-decoration: none;
+        }
+        .gmaps-link:hover {
+            text-decoration: underline;
+        }
+        .map-panel {
+            position: sticky;
+            top: 24px;
+            background: #ffffff;
+            border: 1px solid #e3e8e4;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .map-caption {
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #4d5f53;
+            background: #f8faf8;
+            border-top: 1px solid #e3e8e4;
+        }
+        #detail-map {
+            width: 100%;
+            height: 520px;
+        }
+        .numbered-pin {
+            background: #1b4332;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+        }
+        @media (max-width: 960px) {
+            .detail-layout, .essentials-grid {
+                grid-template-columns: 1fr;
+            }
+            .budget-row {
+                grid-template-columns: 1fr auto;
+            }
+            .budget-note {
+                grid-column: 1 / -1;
+            }
+            .time-slot {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            #detail-map {
+                height: 360px;
+            }
+        }
+        @media print {
+            body {
+                background: #ffffff;
+            }
+            .navbar, .top-bar, .map-panel, .gmaps-link {
+                display: none !important;
+            }
+            .trip-shell {
+                padding: 0;
+                max-width: 100%;
+            }
+            .hero-card, .detail-panel {
+                border: none;
+                padding: 12px 0;
+            }
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="{% url 'index' %}" class="logo">offwego<span>.</span></a>
+
+        <nav class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'explore' %}">Explore</a>
+            <a href="{% url 'about' %}">About</a>
+        </nav>
+
+        <a href="{% url 'planner' %}" class="nav-button">Plan Another ↗</a>
+    </header>
+
+    <main class="trip-shell">
+
+        <div class="top-bar">
+            <a href="{% url 'results' %}" class="action-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Back to All Options
+            </a>
+
+            <div class="action-toolbar">
+                <button type="button" class="action-btn" id="copy-trip-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy Itinerary</span>
+                </button>
+                <a href="#" class="action-btn" id="whatsapp-trip-btn" target="_blank" rel="noopener">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Share on WhatsApp
+                </a>
+                <button type="button" class="action-btn primary" onclick="window.print()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Save as PDF
+                </button>
+            </div>
+        </div>
+
+        <section class="hero-card">
+            <p class="eyebrow">{{ params.destination_district }}, KERALA · {{ trip.vibe|default:"CURATED" }} · {{ trip.duration_label }}</p>
+            <h1>{{ trip.title }}</h1>
+            <p class="hero-tagline">{{ trip.tagline }}</p>
+            <div class="meta-pills">
+                <span class="meta-pill">{{ params.from_date }} → {{ params.to_date }} ({{ params.num_days }} day{{ params.num_days|pluralize }})</span>
+                <span class="meta-pill">{{ params.people_count }} {{ params.people_count|pluralize:"person,people" }}</span>
+                <span class="meta-pill">Est. ₹{{ trip.cost_per_person }}/person</span>
+                <span class="meta-pill">Group Total: ₹{{ trip.total_group_cost }}</span>
+            </div>
+        </section>
+
+        <section class="detail-layout">
+            <div class="detail-panel" id="trip-detail-panel"></div>
+
+            <aside class="map-panel">
+                <div id="detail-map"></div>
+                <div class="map-caption" id="map-caption">Loading verified route...</div>
+            </aside>
+        </section>
+
+    </main>
+
+    <script>
+        const TRIP = {{ trip_json|safe }};
+        const DEST_COORDS = {{ dest_coords_json|safe }};
+        const DEST_DISTRICT = "{{ params.destination_district|escapejs }}";
+        const PEOPLE_COUNT = {{ params.people_count }};
+
+        // Render Trip Detail Panel
+        const panel = document.getElementById("trip-detail-panel");
+        const cb = TRIP.cost_breakdown || {};
+        const groupTotal = TRIP.total_group_cost || (TRIP.cost_per_person * PEOPLE_COUNT);
+
+        const itineraryHtml = (TRIP.itinerary || []).map(day => {
+            const schedule = day.schedule || [];
+            const slotsHtml = schedule.length > 0
+                ? schedule.map(slot => `
+                    <div class="time-slot">
+                        <div>
+                            <div class="slot-time">${slot.time || ""}</div>
+                            ${slot.duration ? `<span class="slot-duration">${slot.duration}</span>` : ""}
+                        </div>
+                        <div>
+                            <div class="slot-title-row">
+                                <strong>${slot.activity || ""}</strong>
+                                <span class="slot-cost">${slot.cost ? "₹" + slot.cost : "Free"}</span>
+                            </div>
+                            ${slot.travel_info ? `<div class="slot-travel"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>${slot.travel_info}</span></div>` : ""}
+                            <p class="slot-details">${slot.details || ""}</p>
+                        </div>
+                    </div>
+                `).join("")
+                : `<div class="slot-details"><strong>Morning:</strong> ${day.morning || ""}<br><strong>Afternoon:</strong> ${day.afternoon || ""}<br><strong>Evening:</strong> ${day.evening || ""}</div>`;
+
+            return `<div class="day-block"><h4 class="day-header">Day ${day.day}: ${day.title || ""}</h4>${slotsHtml}</div>`;
+        }).join("");
+
+        const stopsHtml = (TRIP.stops || []).map((stop, i) => {
+            const hasCoords = typeof stop.lat === "number" && typeof stop.lng === "number";
+            const gmapsHref = hasCoords
+                ? `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.name + ", " + DEST_DISTRICT + ", Kerala")}`;
+            return `
+                <div class="stop-item" data-stop-idx="${i}">
+                    <strong>${i + 1}. ${stop.name}</strong>
+                    <span style="float:right; font-size:12px; color:#2d6a4f;">Est. ₹${stop.estimated_cost ?? 0}</span>
+                    <div style="font-size:12px; color:#3d5746; margin-top:2px;">
+                        ${stop.category || "Landmark"}${stop.best_time ? " · Best time: " + stop.best_time : ""}
+                    </div>
+                    <div style="font-size:13px; color:#55665b; margin-top:4px;">${stop.description || ""}</div>
+                    <a class="gmaps-link" href="${gmapsHref}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Open in Google Maps ↗</a>
+                </div>
+            `;
+        }).join("");
+
+        const packingHtml = (TRIP.packing_tips || []).map(t => `<span class="info-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1b4332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${t}</span>`).join("");
+        const foodHtml = (TRIP.food_to_try || []).map(f => `<span class="info-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1b4332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>${f}</span>`).join("");
+
+        panel.innerHTML = `
+            <div class="essentials-grid">
+                <div class="essential-card">
+                    <span>Best Base Area</span>
+                    <strong>${TRIP.best_base_area || DEST_DISTRICT + " Town"}</strong>
+                </div>
+                <div class="essential-card">
+                    <span>Getting Around</span>
+                    <strong>${TRIP.recommended_transport || "Local auto / scooter rental"}</strong>
+                </div>
+            </div>
+
+            <h3 style="margin:0 0 8px; font-size:16px;">Detailed Budget Breakdown (Per Person)</h3>
+            <div class="budget-table">
+                <div class="budget-row">
+                    <span class="budget-cat">Local Transport</span>
+                    <span class="budget-note">${cb.transport_note || "Auto, bus, or cab travel between spots"}</span>
+                    <span class="budget-amt">₹${cb.transport ?? 0}</span>
+                </div>
+                <div class="budget-row">
+                    <span class="budget-cat">Accommodation</span>
+                    <span class="budget-note">${cb.stay_note || "Stay based on trip duration & budget"}</span>
+                    <span class="budget-amt">₹${cb.stay ?? 0}</span>
+                </div>
+                <div class="budget-row">
+                    <span class="budget-cat">Meals &amp; Cafes</span>
+                    <span class="budget-note">${cb.food_note || "Breakfast, lunch, tea & dinner"}</span>
+                    <span class="budget-amt">₹${cb.food ?? 0}</span>
+                </div>
+                <div class="budget-row">
+                    <span class="budget-cat">Entry &amp; Activities</span>
+                    <span class="budget-note">${cb.activities_note || "Tickets, boating, or permits"}</span>
+                    <span class="budget-amt">₹${cb.entry_and_activities ?? 0}</span>
+                </div>
+                <div class="budget-row">
+                    <span class="budget-cat">Misc &amp; Buffer</span>
+                    <span class="budget-note">${cb.misc_note || "Water, snacks, parking & buffer"}</span>
+                    <span class="budget-amt">₹${cb.misc_buffer ?? 0}</span>
+                </div>
+                <div class="budget-row">
+                    <span class="budget-cat">Total Estimate</span>
+                    <span class="budget-note">Total for ${PEOPLE_COUNT} ${PEOPLE_COUNT === 1 ? "person" : "people"}: ₹${groupTotal}</span>
+                    <span class="budget-amt">₹${TRIP.cost_per_person}/person</span>
+                </div>
+            </div>
+
+            <h3 style="margin:0 0 12px; font-size:16px;">Time-Based Itinerary</h3>
+            ${itineraryHtml}
+
+            ${foodHtml ? `<h3 style="margin:18px 0 4px; font-size:15px;">Local Food to Try</h3><div class="chips-row">${foodHtml}</div>` : ""}
+            ${packingHtml ? `<h3 style="margin:18px 0 4px; font-size:15px;">Packing &amp; Prep Checklist</h3><div class="chips-row">${packingHtml}</div>` : ""}
+
+            <h3 style="margin:22px 0 8px; font-size:16px;">Stops on Map</h3>
+            <div class="stops-list">${stopsHtml}</div>
+        `;
+
+        // Map Setup (Detailed Kerala OSM + Satellite + Terrain, zero API key)
+        const map = L.map("detail-map").setView(DEST_COORDS, 10);
+        const osmDetailed = L.tileLayer(
+            "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenStreetMap France &amp; OSM contributors", maxZoom: 20 }
+        ).addTo(map);
+        const satLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            { attribution: "Tiles &copy; Esri", maxZoom: 19 }
+        );
+        const labelsLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, pane: "overlayPane" }
+        );
+        const roadsLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, pane: "overlayPane" }
+        );
+        const satHybrid = L.layerGroup([satLayer, roadsLayer, labelsLayer]);
+        const topoLayer = L.tileLayer(
+            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenTopoMap &amp; OSM contributors", maxZoom: 17 }
+        );
+        L.control.layers(
+            { "Detailed Kerala (OSM)": osmDetailed, "Satellite View": satHybrid, "Terrain & Trails": topoLayer },
+            null,
+            { position: "topright" }
+        ).addTo(map);
+
+        const routeLayer = L.layerGroup().addTo(map);
+        const latlngs = [];
+        const markerByIdx = {};
+
+        (TRIP.stops || []).forEach((stop, idx) => {
+            if (typeof stop.lat === "number" && typeof stop.lng === "number") {
+                const pos = [stop.lat, stop.lng];
+                latlngs.push(pos);
+                const icon = L.divIcon({
+                    className: "",
+                    html: `<div class="numbered-pin">${idx + 1}</div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+                const marker = L.marker(pos, { icon }).addTo(routeLayer);
+                marker.bindPopup(
+                    `<strong>${idx + 1}. ${stop.name}</strong><br>` +
+                    `<small>${stop.best_time || stop.category || ""}</small><br>` +
+                    `<span style="font-size:12px;">${stop.description || ""}</span>`
+                );
+                markerByIdx[idx] = marker;
+            }
+        });
+
+        if (latlngs.length > 1) {
+            L.polyline(latlngs, { color: "#1b4332", weight: 3, dashArray: "6, 8" }).addTo(routeLayer);
+            map.fitBounds(L.latLngBounds(latlngs).pad(0.25));
+        } else if (latlngs.length === 1) {
+            map.setView(latlngs[0], 12);
+        } else {
+            map.setView(DEST_COORDS, 10);
+        }
+
+        document.getElementById("map-caption").textContent =
+            `Showing ${latlngs.length} verified location${latlngs.length === 1 ? "" : "s"} in ${DEST_DISTRICT}.`;
+
+        panel.querySelectorAll(".stop-item").forEach(item => {
+            item.addEventListener("click", () => {
+                const idx = Number(item.dataset.stopIdx);
+                const stop = (TRIP.stops || [])[idx];
+                if (stop && markerByIdx[idx]) {
+                    map.flyTo([stop.lat, stop.lng], 13, { duration: 0.7 });
+                    markerByIdx[idx].openPopup();
+                }
+            });
+        });
+
+        // Share & Copy
+        function formatTripText() {
+            const stops = (TRIP.stops || []).map((s, i) => `${i + 1}. ${s.name}`).join("\n");
+            const days = (TRIP.itinerary || []).map(d => {
+                const slots = (d.schedule || []).map(sl => `• ${sl.time}: ${sl.activity} (₹${sl.cost || 0})`).join("\n");
+                return `Day ${d.day} (${d.title}):\n${slots}`;
+            }).join("\n\n");
+            return `*${TRIP.title}* — ${DEST_DISTRICT}, Kerala\n` +
+                `Dates: {{ params.from_date }} to {{ params.to_date }} (${TRIP.duration_label})\n` +
+                `Est. Cost: ₹${TRIP.cost_per_person}/person\n\n` +
+                `Stops:\n${stops}\n\n${days}`;
+        }
+
+        document.getElementById("whatsapp-trip-btn").href =
+            `https://wa.me/?text=${encodeURIComponent(formatTripText())}`;
+
+        const copyBtn = document.getElementById("copy-trip-btn");
+        copyBtn.addEventListener("click", async () => {
+            const text = formatTripText();
+            try {
+                await navigator.clipboard.writeText(text);
+                const label = copyBtn.querySelector("span");
+                if (label) label.textContent = "Itinerary Copied!";
+                setTimeout(() => { if (label) label.textContent = "Copy Itinerary"; }, 2000);
+            } catch {
+                prompt("Copy your itinerary:", text);
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -7,4 +7,5 @@ urlpatterns = [
     path('about/', views.about, name='about'),
     path('planner/', views.planner, name='planner'),
     path('results/', views.results, name='results'),
+    path('results/trip/<int:trip_index>/', views.trip_detail, name='trip_detail'),
 ]

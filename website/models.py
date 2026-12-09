@@ -1,3 +1,3 @@
 from django.db import models
 
-# Create your models here.
+# No database models required; planner runs statelessly with AI + session state.
